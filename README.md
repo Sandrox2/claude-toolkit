@@ -1,48 +1,135 @@
-# claude-toolkit | Created: 2026-12-19 | Owner: Alessandro Napoli
+<!-- Vault: claude-toolkit | Created: 2026-12-19 | Owner: Alessandro Napoli. This file is the README of the private repo Sandrox2/claude-toolkit and lives in ~/ceo-vault/_system. -->
+# Claude Toolkit
 
-Skill per Claude Code, strumenti da riga di comando e server MCP che usiamo ogni giorno e che possono servire anche ad altri. Repo **privato** `Sandrox2/claude-toolkit`, nato il 19/12/2026 (Ale: «solo skill e mcp, cose che potrebbero essere utili ad altri»).
+**The skills, tools and guardrails that let Claude Code run a founder's workday.**
 
-**Non è una copia.** È la cartella `_system` del vault vista da git: i file sono quelli veri, la storia git sta in `~/.ale/git/claude-toolkit.git`, fuori dal vault. Entra solo ciò che è elencato in `~/.ale/git/claude-toolkit.git/info/exclude`. Per aggiornare: `toolkit status`, poi `toolkit salva "messaggio"`, che si ferma se trova qualcosa che somiglia a una chiave. Restano fuori Hermes, Leo, i dati del vault e i file `.env`.
+Claude Code can do anything a terminal can. Out of the box it does not know where your mail lives, which calendar counts, how your documents should look or which actions must never happen without you. And the rules you write in `CLAUDE.md` are only text: the model usually follows them, but nothing enforces them.
 
-## Skill (`skills/`)
+This toolkit is what grew out of three months of running a medtech startup from Claude Code. **Skills** teach Claude when and how to do a job. Small **command-line tools** do the job without a browser. An **MCP setup** gives each server only the keys it needs. A **guard** turns the rules that matter into checks that run before every tool call.
 
-| Skill | Cosa fa | Serve | Per altri |
-|---|---|---|---|
-| `voli` | Cerca voli come Skyscanner: aeroporti vicini, date flessibili, migliore, più economico, più veloce | MCP Kiwi | così com'è |
-| `faber-prompt` | Trasforma una richiesta confusa in un prompt per Claude Fable 5 | niente | togliere il contesto di Lemons |
-| `no-ai-slop` | Rende un testo più umano e diretto, o dice se sembra scritto da un'AI | niente | togliere il paragrafo su Lemons |
-| `calendar-meet-lemons` | Evento su Google Calendar con link Meet e invito agli ospiti | `tools/gcal.py` | nome del calendario e account come parametri |
-| `drive-lemons` | Fogli, Documenti e file su Drive, cella per cella | `tools/gdrive_cli.py`, `tools/gsuite_cli.py` | togliere fogli ed esempi di Lemons |
-| `email-drafts-lemons` | Cerca la posta in locale e prepara solo bozze, mai invii | `tools/findmail.py`, `draft_*.py`, `stile_bozza.py`, `firma_mail.py`, mbsync e notmuch | togliere lo stile di Ale e le caselle di Lemons |
-| `make-pdf-lemons` | Markdown in PDF con template (documento, contratto, lettera) | `tools/lemons-docs/` (pandoc, WeasyPrint) | un tema neutro al posto del brand Lemons |
-| `make-slides-lemons` | Deck HTML in PDF con Chromium | `tools/lemons-slides/` | un tema di esempio |
-| `jev-decisions-lemons` | Decisioni veloci con Jev (TypeSafe) e uso del browser con jev-browser | `tools/jev_query.py`, MCP jev-browser | da dividere in due: decisioni e browser |
-| `ricerca-treg` | Ricerca web e dati esterni con treg, scegliendo lo strumento e il prezzo | `current/TREG.md`, `current/TREG_CATALOGO.md`, `tools/treg_catalogo.py` | una mappa di esempio |
-| `parliamo` | Risposte lette ad alta voce con ElevenLabs | `tools/comandi/megamac/tts_*.py`, un hook Stop | togliere id della voce e percorsi |
+Skills and messages are in **Italian**. The examples below come with an English translation.
 
-## Strumenti (`tools/`)
+[Skills](skills/) · [Tools](tools/) · [MCP servers](#mcp-servers) · [Voce and Mani, the voice and hands](https://github.com/Sandrox2/deus-ex-machina)
 
-1. `guardia_leggi.py`: hook PreToolUse di Claude Code che applica regole fisse prima di ogni chiamata (niente invii di posta, Notion in sola lettura, niente pubblicazioni sui social, chiede prima di cancellare eventi). Un buon punto di partenza per chi vuole regole che Claude non può dimenticare.
-2. `sessioni_log.py`: registro delle sessioni di Claude Code (data, prima richiesta, file scritti, id per `claude --resume`).
-3. `mcp_env.sh`: avvia un server MCP con le sole chiavi che gli servono, lette da un `.env` (mai negli argomenti visibili in `ps`).
-4. `jev_query.py` e `comandi/comuni/jev`: domande tipizzate a Jev, anche a gruppi da un file JSONL.
-5. Posta, calendario, Drive, PDF e slide: quelli elencati nella tabella delle skill.
-6. `comandi/megamac/toolkit`: il comando di questo repo.
+## What is inside
 
-## Server MCP
+**11 skills, 15 tools, about 5,600 lines of code.**
 
-**Fatti da noi**
-1. `voce` e `mani`: conversazione a voce con Claude Code e uso delle app del Mac (Cua Driver con un manifest che limita app e strumenti, blocco dei passi che non si annullano). Repo pubblico `Sandrox2/deus-ex-machina`.
-2. `jev-browser`: browser guidato da Claude con Jev per leggere e filtrare; la nostra versione ha un profilo Chrome suo, azioni in blocco, liste filtrate con una domanda, blocco dei passi che non si annullano, limiti per LinkedIn. Repo privato `Sandrox2/jev-browser` (branch `lemons`), fork di `Ying-Kai-Liao/jev-browser` (MIT).
+| Component | What it does | Technology |
+|---|---|---|
+| 🛡️ [Guard](tools/guardia_leggi.py) | Stops or asks before the actions that must not happen by mistake | Claude Code PreToolUse hook |
+| ✉️ [Mail](skills/email-drafts-lemons/) | Finds mail in a local copy of every mailbox and writes replies as drafts only | notmuch, mbsync, himalaya |
+| 📅 [Calendar](skills/calendar-meet-lemons/) | Creates events with a Meet link and invites | Google Calendar API |
+| 📊 [Drive](skills/drive-lemons/) | Reads and fills Sheets and Docs cell by cell, never re-uploading a whole file | Google Drive, Sheets and Docs APIs |
+| 📄 [Documents](skills/make-pdf-lemons/) and [decks](skills/make-slides-lemons/) | Markdown to branded PDF, HTML to slide decks | pandoc, WeasyPrint, Chromium |
+| ⚡ [Jev](skills/jev-decisions-lemons/) | Fast typed decisions (yes or no, one of N, a score) over many items | TypeSafe Jev |
+| 🔎 [Research](skills/ricerca-treg/) | Picks the right paid data source for a question and checks the price first | treg |
+| ✈️ [Flights](skills/voli/) | Searches flights like Skyscanner, with nearby airports and flexible dates | Kiwi.com MCP |
+| ✍️ [Writing](skills/no-ai-slop/) and [prompts](skills/faber-prompt/) | Makes a draft sound human; turns a messy request into a prompt for a top model | Claude |
+| 🔊 [Read aloud](skills/parliamo/) | Speaks every answer | ElevenLabs |
 
-**Di altri, che usiamo** (al 19/12/2026)
-1. `notion` (`@notionhq/notion-mcp-server`, in sola lettura per regola), `linear` (`mcp.linear.app`), `granola` (`mcp.granola.ai`), `treg` (`treg.to`), `kiwi` (`mcp.kiwi.com`).
-2. Spenti ma ancora configurati: `hunter`, `rea`, `crunchbase`, `higgsfield`, `firecrawl`, `tavily`, `puppeteer`.
+**MCP servers give Claude tools. Skills teach Claude when to use them.** A skill here is a folder with a `SKILL.md` and, when it needs one, the script it calls lives in [`tools/`](tools/).
 
-## Prima di renderlo pubblico
+## Rules Claude cannot forget
 
-Oggi dentro ci sono nomi, indirizzi email e brand di Lemons, lo stile di scrittura di Ale e percorsi del vault. Per ogni skill la colonna «Per altri» dice cosa togliere.
+A line in `CLAUDE.md` such as *“never send an email, only drafts”* is a request. The guard makes it a check. It runs before every Bash, file and Notion or treg call, also with permissions bypassed, and answers `deny` (the call does not run) or `ask` (the user confirms).
 
-## Changelog
+| Rule | Decision | What it catches |
+|---|---|---|
+| Keys | deny | Printing or copying a `.env` file |
+| Signed files | deny | Writing over a signed contract |
+| Mail | deny | Sending mail by any route: sendmail, msmtp, himalaya, smtplib, mail APIs |
+| Publishing | deny | Posting or messaging on social networks |
+| Notion | ask | Any write, saying whether the target is on the allowlist |
+| Chats | ask | Touching WhatsApp or Telegram data |
+| Calendar | ask | Deleting an event |
 
-- 2026-12-19 19:36 — Creato (Claude Code): 11 skill, 15 strumenti, questo README.
+In its log since 30 November: **8 commands stopped** that would have printed a key file, **2 calendar deletions** confirmed first. The guard reads the shape of a command, not its effect: a script that reads the key file and prints it still passes. It is a net for common mistakes, not a safe. Any internal error lets the call through, so a broken guard never stops a session.
+
+```json
+"PreToolUse": [{
+  "matcher": "^(Bash|Read|Grep|Write|Edit|NotebookEdit)$|^mcp__.*(otion|treg)",
+  "hooks": [{ "type": "command", "command": "/usr/bin/python3 \"$HOME/ceo-vault/_system/tools/guardia_leggi.py\"" }]
+}]
+```
+
+## Drafts, never sends
+
+Every mailbox is mirrored to the Mac and indexed, so a search is local and takes no browser. Claude writes the reply as a draft in the right mailbox, with the right signature, after a mechanical style check. The human sends it from the mail app.
+
+```text
+   IMAP (3 mailboxes) ──mbsync──▶ local Maildir ──notmuch──▶ findmail.py
+                                                                │
+                                                     Claude reads the thread
+                                                                │
+                                  stile_bozza.py ◀── draft_reply.py / draft_write.py
+                                                                │
+                                                  Drafts folder ──▶ you press Send
+```
+
+*“Rispondi a Marco che giovedì va bene”* (“Tell Marco Thursday works”) ends as a draft in the right mailbox, never as a sent mail. A redone draft replaces the old one with `draft_delete.py`.
+
+## Small decisions, thousands of times
+
+Some choices are the same small question asked over and over: does this mail need a reply, how urgent is it, is this lead a fit. A large model reasoning about each one is slow and costly. [Jev](https://typesafe.ai) answers typed questions (yes or no as a probability, one of N options, a position on a described scale) in roughly half a second, and never writes free text.
+
+**4,374 decisions logged since 23 September**: triage of mail and meeting notes, what can be deleted, what is new. `jev_query.py` takes one state or a JSONL batch run in parallel, trims states that are too long and logs every answer for review. Thresholds to start from: above 0.9 act, between 0.5 and 0.9 act and say so, below 0.5 the human decides.
+
+## MCP servers
+
+`mcp_env.sh` starts each server with only the keys it needs, read from one `.env` file. Keys never appear in the command line that `ps` shows.
+
+**Built by us**
+
+| Server | What it does | Where |
+|---|---|---|
+| `voce` | Talk to Claude Code and hear it answer | [deus-ex-machina](https://github.com/Sandrox2/deus-ex-machina) (public) |
+| `mani` | Use the Mac's apps, limited by a manifest, stopping before any send, pay or delete | [deus-ex-machina](https://github.com/Sandrox2/deus-ex-machina) (public) |
+| `jev-browser` | A browser Claude drives, with Jev to read and filter: our fork adds its own Chrome profile, several actions per call, lists filtered by a question, a stop before irreversible clicks and LinkedIn limits | [Sandrox2/jev-browser](https://github.com/Sandrox2/jev-browser) (private), fork of [Ying-Kai-Liao/jev-browser](https://github.com/Ying-Kai-Liao/jev-browser) |
+
+Measured on our fork: a 12-field form went **from 28 calls to 2**; reading a long page against a question **from about 9 s to 1.4 s**.
+
+**From others, in daily use**: Notion (read-only by rule), Linear, Granola, treg, Kiwi.com.
+
+## Try a skill
+
+The tools expect this repository at `~/ceo-vault/_system` and keys in `~/ceo-vault/_system/.env`. A skill with no script, such as `voli`, `no-ai-slop` or `faber-prompt`, works by itself:
+
+```bash
+git clone https://github.com/Sandrox2/claude-toolkit.git
+mkdir -p ~/.claude/skills
+cp -R claude-toolkit/skills/voli ~/.claude/skills/
+```
+
+Start a new Claude Code session and ask *“Cerca un volo da Firenze a Palermo a febbraio”* (“Find a flight from Florence to Palermo in February”). For the others, read the skill's `SKILL.md`: it names the tools it needs and the services they talk to.
+
+## Repository map
+
+```text
+claude-toolkit/
+├── skills/            # One folder per skill, each with SKILL.md
+├── tools/
+│   ├── guardia_leggi.py      # The guard
+│   ├── findmail.py, draft_*.py, stile_bozza.py, firma_mail.py   # Mail
+│   ├── gcal.py               # Calendar
+│   ├── gdrive_cli.py, gsuite_cli.py, gdrive_auth.py             # Drive
+│   ├── jev_query.py          # Jev
+│   ├── treg_catalogo.py      # treg catalogue
+│   ├── sessioni_log.py       # Registry of Claude Code sessions
+│   ├── mcp_env.sh            # Keys for MCP servers
+│   ├── lemons-docs/          # PDF engine and templates
+│   ├── lemons-slides/        # Deck engine and brand
+│   └── comandi/              # Small commands linked into ~/.local/bin
+└── current/           # Maps the research skill reads
+```
+
+## How this repository is kept
+
+It is not a copy. Git looks at the real files of the working system: the history lives outside it, in `~/.ale/git/claude-toolkit.git`, and only what is listed there enters. `toolkit status` shows what changed. `toolkit salva "message"` commits and pushes, and stops if a change contains anything that looks like a key.
+
+**Status** — Private. In daily use on one Mac. The skills still carry the names, addresses and brand of one company and the writing style of one person: each needs a cleanup before it can be public. No license has been selected.
+
+<!-- Changelog
+2026-12-19 19:36 Created (Claude Code).
+2026-12-19 19:44 Rewritten in the style of the deus-ex-machina README (Ale: «descriviamolo più in stile GitHub»).
+-->
