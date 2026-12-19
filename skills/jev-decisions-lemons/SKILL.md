@@ -76,7 +76,7 @@ Dentro uno script Python o un job cron non usare il comando `jev` (non è nel PA
 
 MCP `jev-browser` (codice `~/ceo-vault/_system/tools/jev-browser/`, fork di Ying-Kai-Liao/jev-browser;
 le patch Lemons stanno sul branch git `lemons`, il 21/11 unito all'upstream v0.2.1: per aggiornare
-`git fetch origin && git merge origin/main` sul branch `lemons`, mai `git pull` su main). Dal 15/12 usa un **Chrome suo** (profilo `Chrome-jev`, vedi «Come si collega»), con i login fatti lì una volta. Arc è stato tolto dal megamac il 19/12/2026. Claude guida la pagina con `browser_act` sugli elementi numerati; Jev serve per leggere, filtrare e per i passi semplici di `browser_do`.
+`git fetch origin && git merge origin/main` sul branch `lemons`, mai `git pull` su main; mai push su `origin`, che è il progetto originale: la nostra copia è il repo privato `Sandrox2/jev-browser`, remote `sandrox`, `git push sandrox lemons`). Dal 15/12 usa un **Chrome suo** (profilo `Chrome-jev`, vedi «Come si collega»), con i login fatti lì una volta. Arc è stato tolto dal megamac il 19/12/2026. Claude guida la pagina con `browser_act` sugli elementi numerati; Jev serve per leggere, filtrare e per i passi semplici di `browser_do`.
 
 **Strada normale (dal 05/12/26, dai log di 35 giorni: 3 chiamate su 4 erano `snapshot` + `act`, una per volta).** Il tempo lo fa il numero di chiamate, non la singola chiamata: ogni giro costa circa 2 s di Claude e rilegge tutto il contesto. Quindi poche chiamate, ognuna piena:
 1. `browser_open(url, filter="parola")` oppure `elements=true`: pagina ed elementi numerati in una chiamata sola, senza `browser_snapshot` dopo.
