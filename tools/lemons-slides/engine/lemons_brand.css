@@ -1,0 +1,348 @@
+/* ============================================================
+   LEMONS IN THE ROOM — BRAND-LOCKED DECK STYLESHEET
+   Single source of truth for slide styling.
+   Edit the deck CONTENT in HTML; never restyle here per-deck.
+   Render engine: Chromium (Playwright) — full modern CSS.
+
+   TYPE SCALE — canvas 1280x720 @ 96dpi (pt = px * 0.75).
+   Tuned to presentation standards: title 36-44pt, body 20-24pt,
+   captions 14-16pt. Sizes below are px; pt noted in comments.
+   ============================================================ */
+
+/* ---- FONT (local file on Filip, no network) ----
+   Bricolage Grotesque is the ONE brand font. It's a variable font covering
+   weights 200–900, so a single @font-face serves display AND body. */
+@font-face{
+  font-family:'Bricolage';
+  /* Path RELATIVO al css, non assoluto. Prima era file:///Users/ale/... —
+     l'home di Filip: su megamac il font cadeva in fallback in silenzio, deck
+     renderizzato ma con il font sbagliato e nessun errore. Relativo = vale su
+     qualunque macchina e qualunque utente. */
+  src:url('../assets/fonts/BricolageGrotesque-Regular.ttf');
+  font-weight:200 900; font-display:block;
+}
+
+/* ---- DESIGN TOKENS ---- */
+:root{
+  --orange:#F05A28;
+  --orange-soft:#FF7A45;
+  --navy:#182B6A;
+  --magenta:#D0358A;
+  --bg:#FAF5ED;          /* slide background (cream)        */
+  --card:#FFFFFF;        /* card on cream                   */
+  --card-cream:#FBF4EA;  /* subtle card on cream            */
+  --ink:#2B2B2B;         /* body text                       */
+  --ink-soft:#5A5A5A;    /* secondary body                  */
+  --meta:#A89F92;        /* labels / meta                   */
+  --line:#ECE3D5;        /* hairline borders                */
+  --tint:#FFF1E9;        /* orange tint highlight box       */
+  --W:1280px; --H:720px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{margin:0;padding:0;background:#fff}
+body{
+  font-family:'Bricolage',-apple-system,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+/* Bricolage Grotesque is the ONE brand font — display AND body. */
+
+/* ============================================================
+   SLIDE FRAME — fixed 1280x720, content auto-fills height
+   ============================================================ */
+.slide{
+  width:var(--W); height:var(--H);
+  position:relative; overflow:hidden;
+  background:var(--bg);
+  page-break-after:always; break-after:page;
+}
+.slide:last-child{page-break-after:auto}
+.pad{
+  position:absolute; inset:0;
+  padding:60px 68px 52px;
+  display:flex; flex-direction:column;
+}
+
+/* ---- LOGO (icon, top-right on content slides) ---- */
+.logo-tr{position:absolute; top:30px; right:44px; height:54px; width:auto; z-index:5}
+.logo-tr.white{filter:brightness(0) invert(1)}
+
+/* ============================================================
+   TYPE SCALE — Bricolage Grotesque for all display + body bold
+   ============================================================ */
+.eyebrow{
+  font-family:'Bricolage'; font-weight:700;
+  font-size:17px; letter-spacing:.14em; text-transform:uppercase;  /* ~13pt */
+  color:var(--orange); margin-bottom:16px;
+}
+.eyebrow.navy{color:var(--navy)}
+
+.h1{
+  font-family:'Bricolage'; font-weight:800;
+  font-size:60px; line-height:1.03; letter-spacing:-.02em;          /* ~45pt */
+  color:var(--navy);
+}
+.h1 .or{color:var(--orange)}
+.h1 .na{color:var(--navy)}
+
+.title{          /* slide content title */
+  font-family:'Bricolage'; font-weight:800;
+  font-size:54px; line-height:1.05; letter-spacing:-.016em;          /* ~40pt */
+  color:var(--navy); margin-bottom:8px;
+}
+.title .or{color:var(--orange)}
+.subtitle{
+  font-family:'Bricolage'; font-weight:500;
+  font-size:24px; color:var(--ink-soft); line-height:1.4;            /* ~18pt */
+}
+
+.head{flex:0 0 auto; margin-bottom:32px}
+
+/* ---- BODY ---- */
+.body{font-size:22px; line-height:1.5; color:var(--ink-soft)}        /* ~16.5pt */
+.lead{font-size:26px; line-height:1.45; color:var(--ink); font-weight:500} /* ~19.5pt */
+
+/* ============================================================
+   AUTO-FILL GRID — kills the "empty bottom half" bug.
+   .grid stretches to fill all height left under the header.
+   ============================================================ */
+.fill{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+.grid{display:grid; gap:20px; flex:1 1 auto; min-height:0}
+.grid.g2{grid-template-columns:repeat(2,1fr)}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.grid.g4{grid-template-columns:repeat(4,1fr)}
+.row{display:flex; gap:20px; flex:1 1 auto; min-height:0}
+
+/* ============================================================
+   CARD — white on cream, generous radius, fills its grid cell
+   ============================================================ */
+.card{
+  background:var(--card); border-radius:22px;
+  padding:26px 28px; border:1px solid var(--line);
+  display:flex; flex-direction:column;
+  min-height:0;
+}
+.card.center{justify-content:center; text-align:center; align-items:center}
+.card.vc{justify-content:center}          /* vertical-center content: kills empty bottom */
+.card.between{justify-content:space-between}
+.card.cream{background:var(--card-cream)}
+.card.outline{background:transparent; border:1.5px solid var(--orange)}
+
+.card-label{
+  font-family:'Bricolage'; font-weight:700; font-size:15px;          /* ~11pt */
+  letter-spacing:.1em; text-transform:uppercase; color:var(--meta);
+  margin-bottom:14px;
+}
+.card-title{
+  font-family:'Bricolage'; font-weight:700; font-size:28px;          /* ~21pt */
+  color:var(--navy); margin-bottom:10px; line-height:1.15;
+}
+.card-title.or{color:var(--orange)}
+
+/* ---- BIG STAT ---- */
+.stat{
+  font-family:'Bricolage'; font-weight:700;
+  font-size:88px; line-height:.95; letter-spacing:-.03em;            /* ~66pt */
+  color:var(--navy); font-variant-numeric:tabular-nums;
+}
+.stat-label{font-size:21px; color:#333333; margin-top:12px; font-weight:500} /* ~16pt */
+
+/* ---- STAT CARD (locked 29/07): compact, tint bg, fixed zones so numbers of
+   different length/glyph-height (14 vs €480k vs 92%) sit on the same baseline
+   instead of looking crooked. Replaces full-height white .card for stat grids —
+   that read as an oversized, playful consumer-app tile, not an investor deck. ---- */
+.card.stat-card{
+  background:#F1EAD9; border:none; border-radius:10px;
+  padding:28px 26px; height:200px;
+  display:flex; flex-direction:column;
+}
+.stat-card .dot-zone{height:8px; display:flex; align-items:center}
+.stat-card .dot{width:8px; height:8px; border-radius:50%; background:var(--orange)}
+.stat-card .num-zone{flex:1; display:flex; align-items:flex-end; margin-top:16px}
+.stat-card .stat{font-size:54px; margin:0}
+.stat-card .lbl-zone{height:28px; display:flex; align-items:center; margin-top:12px}
+.stat-card .stat-label{font-size:22px; color:#333333; margin:0}
+
+/* ---- CHIP (navy, per owns/focus) — NO bullet lists in decks ---- */
+.chips{display:flex; flex-wrap:wrap; gap:9px}
+.chip{
+  background:#EEF1F8; color:var(--navy);
+  font-family:'Bricolage'; font-weight:600; font-size:17px;
+  padding:9px 16px; border-radius:12px;
+}
+
+/* ---- PILL / TAG ---- */
+.pills{display:flex; flex-wrap:wrap; gap:10px}
+.pill{
+  background:var(--tint); color:var(--orange);
+  font-family:'Bricolage'; font-weight:700; font-size:16px;          /* ~12pt */
+  padding:10px 18px; border-radius:999px;
+}
+
+/* ---- HIGHLIGHT BOX ---- */
+.hbox{
+  flex:0 0 auto; margin-top:22px;
+  background:var(--tint); border-radius:18px; padding:22px 28px;
+}
+.hbox .hl{font-family:'Bricolage'; font-weight:700; color:var(--orange);
+  font-size:16px; letter-spacing:.06em; text-transform:uppercase; margin-bottom:7px}
+.hbox .hb{font-size:21px; color:var(--ink); line-height:1.4}        /* ~16pt */
+
+/* ============================================================
+   COVER — sober. Cream background, soft peach corner wash,
+   navy/orange type. NOT a saturated full-bleed gradient.
+   ============================================================ */
+.cover{
+  background:
+    radial-gradient(90% 80% at 100% 0%, #FFE6D2 0%, rgba(255,230,210,0) 55%),
+    radial-gradient(80% 80% at 0% 100%, #FBEFE0 0%, rgba(251,239,224,0) 60%),
+    var(--bg);
+}
+.cover .pad, .cover{color:var(--navy)}
+.cover .eyebrow{color:var(--orange)}
+.cover .h1{color:var(--navy)}
+.cover .h1 .or{color:var(--orange)}
+.cover .subtitle{color:var(--ink-soft)}
+
+/* COVER LAYOUT (locked 29/07): poster-style, bottom-anchored. Title sits low
+   and big with a short orange rule above the subtitle — NOT top-anchored
+   with empty space below. This is the ONE cover composition, not a choice. */
+.cover .pad{
+  justify-content:flex-end; padding-bottom:64px;
+}
+.cover .h1{font-size:84px; line-height:.98}
+.cover .rule{height:2px; background:var(--orange); width:120px; margin-top:22px}
+.cover .subtitle{margin-top:16px; max-width:560px}
+/* COVER HARDENING (2026-06-01): la cover e SEMPRE crema con testo navy/arancio.
+   Anche se l'HTML usa .white per logo o testo, qui forziamo i colori brand leggibili.
+   Questo impedisce la cover "bianco-su-crema" illeggibile. NON rimuovere. */
+.cover .logo-tr, .cover .logo-tr.white{filter:none !important}   /* sempre logo a colori */
+.cover .pad, .cover{color:var(--navy) !important}
+.cover .eyebrow{color:var(--orange) !important}
+.cover .h1, .cover h1, .cover .title{color:var(--navy) !important}
+.cover .h1 .or{color:var(--orange) !important}
+.cover .subtitle{color:var(--ink-soft) !important}
+.cover .cover-foot{color:var(--meta) !important}
+.cover *{ text-shadow:none !important }
+.cover-foot{
+  position:absolute; left:68px; bottom:40px;
+  font-size:15px; color:var(--meta); letter-spacing:.02em;
+}
+.infobox{
+  background:#fff; border:1px solid var(--line);
+  border-radius:16px; padding:18px 28px;
+}
+.infobox .k{font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--meta); font-weight:700; margin-bottom:5px}
+.infobox .v{font-size:22px; color:var(--navy); font-weight:700; font-family:'Bricolage'}
+
+/* ============================================================
+   CLOSING — split peach/white contact card (ref: ale.pdf)
+   Left peach panel: role + name. Right: logo + contact pills + quote.
+   ============================================================ */
+.closing{display:flex; width:var(--W); height:var(--H); overflow:hidden}
+.closing .left{
+  flex:0 0 50%; position:relative;
+  background:linear-gradient(160deg,#FBDDC4 0%,#F7CBA8 100%);
+  padding:70px 60px; display:flex; flex-direction:column; justify-content:flex-start;
+}
+.closing .left .role{font-family:'Bricolage'; font-weight:700; font-size:24px;
+  letter-spacing:.04em; text-transform:uppercase; color:var(--navy); opacity:.85}
+.closing .left .name{font-family:'Bricolage'; font-weight:800; font-size:68px;
+  line-height:.98; letter-spacing:-.02em; color:#2B2B2B; margin-top:8px}
+.closing .right{
+  flex:1; background:#fff; padding:70px 60px;
+  display:flex; flex-direction:column;
+}
+.closing .right .brand{display:flex; align-items:center; gap:16px; margin-bottom:auto}
+.closing .right .brand img{height:64px; width:auto}
+.contact{display:flex; flex-direction:column; gap:14px; margin:30px 0}
+.contact .c{
+  display:flex; align-items:center; gap:16px;
+  background:var(--tint); border-radius:14px; padding:16px 24px;
+}
+.contact .c .ico{
+  width:36px; height:36px; border-radius:50%; background:var(--orange);
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:17px; flex:0 0 auto;
+}
+.contact .c .t{font-size:20px; color:var(--navy); font-weight:600}
+.closing .quote{font-family:'Bricolage'; font-style:italic; font-weight:500;
+  font-size:21px; color:var(--ink-soft); text-align:right; margin-top:auto; line-height:1.4}
+
+/* ---- ORG CHART (clean connectors, no floating bars) ---- */
+.org{flex:1 1 auto; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:0}
+.org-tier{display:flex; gap:24px; justify-content:center; position:relative}
+.org-gap{height:40px; width:2px; background:var(--line)}
+.org-node{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:18px 30px; text-align:center; min-width:160px;
+}
+.org-node.lead{background:linear-gradient(135deg,#F0492A,#E0307E); border:none}
+.org-node.lead .n{color:#fff} .org-node.lead .r{color:rgba(255,255,255,.85)}
+.org-node .n{font-family:'Bricolage'; font-weight:700; font-size:22px; color:var(--navy)}
+.org-node .r{font-size:16px; color:var(--orange); font-weight:600; margin-top:3px}
+.org-rail{height:2px; background:var(--line); position:absolute}
+
+/* ---- ORG CHART — LINEAR / VERTICAL (Ale on top, one line down) ---- */
+.orgv{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center;
+  gap:12px; position:relative; max-width:760px; margin:0 auto; width:100%}
+.orgv::before{content:""; position:absolute; left:8px; top:18px; bottom:18px;
+  width:2px; background:var(--line)}
+.orgv-row{display:flex; align-items:center; gap:22px; position:relative; z-index:1}
+.orgv-dot{width:16px; height:16px; border-radius:50%; background:var(--orange);
+  border:3px solid var(--bg); flex:0 0 auto; margin-left:1px}
+.orgv-row.lead .orgv-dot{width:18px; height:18px; background:var(--magenta)}
+.orgv-card{flex:1; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:13px 24px; display:flex; align-items:baseline; gap:14px}
+.orgv-row.lead .orgv-card{background:linear-gradient(135deg,#F0492A,#E0307E); border:none}
+.orgv-card .n{font-family:'Bricolage'; font-weight:700; font-size:21px; color:var(--navy)}
+.orgv-card .r{font-size:15px; color:var(--orange); font-weight:600}
+.orgv-row.lead .orgv-card .n{color:#fff}
+.orgv-row.lead .orgv-card .r{color:rgba(255,255,255,.9)}
+
+/* ============================================================
+   PHOTO PATTERNS (added 2026-07-21, investor deck plan B)
+   Full-bleed photo bg + scrim, split photo, positioning map.
+   Additive — reusable, do not remove.
+   ============================================================ */
+.slide.photo{overflow:hidden}
+.photo-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+.scrim{position:absolute; inset:0; z-index:1;
+  background:linear-gradient(90deg, rgba(24,43,106,.86) 0%, rgba(24,43,106,.55) 42%, rgba(24,43,106,0) 72%);}
+.scrim.bottom{background:linear-gradient(0deg, rgba(24,43,106,.88) 0%, rgba(24,43,106,.25) 40%, rgba(24,43,106,0) 70%);}
+.slide.photo .pad{z-index:2; position:relative}
+.slide.photo .title,.slide.photo .h1{color:#fff}
+.slide.photo .title .or,.slide.photo .h1 .or{color:var(--orange-soft)}
+.slide.photo .eyebrow{color:var(--orange-soft)}
+.slide.photo .subtitle,.slide.photo .body,.slide.photo .lead{color:rgba(255,255,255,.92)}
+.slide.photo .logo-tr{filter:brightness(0) invert(1)}
+.on-photo{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+  border-radius:16px; padding:18px 22px; backdrop-filter:blur(4px)}
+.on-photo .k{font-size:14px; letter-spacing:.1em; text-transform:uppercase; color:var(--orange-soft); font-weight:700; margin-bottom:6px}
+.on-photo .v{font-size:20px; color:#fff; line-height:1.4; font-weight:500}
+
+/* SPLIT — photo on one half, content on the other */
+.slide.split{display:flex; padding:0; overflow:hidden}
+.split .ph{flex:0 0 46%; position:relative; overflow:hidden}
+.split .ph img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.split .ct{flex:1; padding:58px 60px; display:flex; flex-direction:column; justify-content:center; background:var(--bg); position:relative}
+.split.right .ph{order:2} .split.right .ct{order:1}
+
+/* POSITIONING MAP — 2-axis scatter, absolutely positioned dots */
+.map{position:relative; flex:1 1 auto; margin:8px 10px 6px; min-height:0;
+  border-left:2px solid var(--line); border-bottom:2px solid var(--line)}
+.map .axis-x{position:absolute; bottom:-30px; right:0; font-size:15px; font-weight:700; color:var(--meta); letter-spacing:.04em}
+.map .axis-x.lo{left:0; right:auto}
+.map .axis-y{position:absolute; top:0; left:-14px; transform:rotate(-90deg) translateX(-100%); transform-origin:top left;
+  font-size:15px; font-weight:700; color:var(--meta); letter-spacing:.04em; white-space:nowrap}
+.map .axis-y.lo{top:auto; bottom:0}
+.dot{position:absolute; transform:translate(-50%,50%); text-align:center}
+.dot .d{width:18px; height:18px; border-radius:50%; background:var(--navy); margin:0 auto 6px;
+  border:3px solid var(--bg); box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.dot .lbl{font-size:16px; font-weight:700; color:var(--navy); line-height:1.1}
+.dot.us .d{width:30px; height:30px; background:linear-gradient(135deg,#F0492A,#E0307E)}
+.dot.us .lbl{color:var(--orange); font-size:20px}

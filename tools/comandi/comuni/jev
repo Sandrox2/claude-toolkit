@@ -1,0 +1,10 @@
+#!/bin/bash
+# jev: decisioni tipizzate con TypeSafe Jev (wrapper di ~/ceo-vault/_system/tools/jev_query.py). 10/10/2026.
+#   jev --template email_triage --state '{"subject":"...","from":"...","body":"..."}'
+#   jev --state '{"text":"..."}' --questions '{"q":{"type":"noul","instructions":"..."}}'
+#   jev --template call_triage --batch righe.jsonl --concurrency 8
+#   jev --templates        # elenca i template pronti
+PY="$HOME/.ale/venvs/typesafe/bin/python3"; [ -x "$PY" ] || PY=/usr/bin/python3
+Q="$HOME/ceo-vault/_system/tools/jev_query.py"
+if [ "$1" = "--templates" ]; then exec "$PY" -c "import sys; sys.argv=['x']; sys.path.insert(0,'$HOME/ceo-vault/_system/tools'); import jev_query as j; [print(k, ':', ', '.join(j.TEMPLATES[k])) for k in sorted(j.TEMPLATES)]"; fi
+exec "$PY" "$Q" "$@"

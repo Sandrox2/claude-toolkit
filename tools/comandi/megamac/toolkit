@@ -1,0 +1,22 @@
+#!/bin/bash
+# toolkit | Created: 2026-12-19 | Owner: Alessandro Napoli
+# Il repo privato GitHub Sandrox2/claude-toolkit: skill e strumenti riusabili, visti da git DENTRO il vault, senza copie.
+# La storia git sta in ~/.ale/git/claude-toolkit.git (fuori dal vault: Syncthing e i backup non la vedono); i file
+# sono quelli veri di ~/ceo-vault/_system. Cosa entra lo decide l'elenco in ~/.ale/git/claude-toolkit.git/info/exclude.
+#   toolkit status            cosa è cambiato
+#   toolkit salva "messaggio" controllo chiavi, commit e push
+#   toolkit <comando git>     qualsiasi altro comando git
+set -euo pipefail
+G="$HOME/.ale/git/claude-toolkit.git"; W="$HOME/ceo-vault/_system"
+git_() { git --git-dir="$G" --work-tree="$W" "$@"; }
+if [ "${1:-}" = "salva" ]; then
+  shift; msg="${1:?serve un messaggio}"
+  git_ add -A
+  # niente chiavi su GitHub: si ferma se un file in commit ha qualcosa che somiglia a un segreto
+  if git_ diff --cached -U0 | grep -E '^\+' | grep -E -q 'sk-ant-|sk-[A-Za-z0-9]{32}|gh[pousr]_[A-Za-z0-9]{30}|xox[abpr]-|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-|BEGIN [A-Z ]*PRIVATE KEY|[0-9]{8,10}:AA[A-Za-z0-9_-]{30}|(secret|ntn)_[A-Za-z0-9]{30}|lin_api_'; then
+    echo "FERMO: nelle modifiche c'è qualcosa che somiglia a una chiave. Niente commit."; git_ reset -q; exit 1
+  fi
+  git_ commit -q -m "$msg" && git_ push -q origin main && echo "caricato: $(git_ rev-parse --short HEAD)"
+  exit 0
+fi
+git_ "$@"

@@ -1,0 +1,117 @@
+/* Documento Lemons | dal 08/12/2026, sulla base del Contratto serio
+   (_system/_ops/templates/contratto_consulenza/style.css: Georgia 11.5pt, interlinea 1.5, giustificato,
+   margini 2,5 cm, numero di pagina in basso, niente logo, niente colore).
+   Ale, 07-08/12: «stile quelli che fa Fidanza, professionali... tocchi discreti, non così tanto colore e
+   disomogeneità; come il mio SAFE ma più leggibilità», poi «in questo spirito, ma sulla base di contratto serio».
+   Quindi: testo che scorre, titoli in grassetto come gli articoli, solo nero e grigio. I tocchi sono filetti
+   sottili, etichette in maiuscole piccole spaziate e aria. Logo solo con "logo: si" nel front matter.
+   08/12, Ale: «ok meglio, ma vorrei spaziatura e font più professional». Carattere Charter 10,3 (di sistema,
+   cifre allineate; Georgia ha le cifre "saltellanti" e in 11,5 sembrava grande), interlinea 1,48, margini
+   laterali 3 cm, più aria sopra i titoli che sotto. Ale ha visto Palatino e Charter affiancati e ha scelto
+   Charter («mi piace»). Provati anche Baskerville e Hoefler Text.
+   Usato da render_v2.py (stile documento). La griglia del 17/11 resta in lemons_v2.css (--stile griglia). */
+@page{size:A4;margin:2.7cm 3cm 2.8cm 3cm;
+ @bottom-center{content:counter(page);font-family:Charter,Georgia,'Times New Roman',serif;font-size:9pt;color:#555}
+ @top-left{content:string(footer, first);font:italic 8.5pt Charter,Georgia,'Times New Roman',serif;color:#777}
+ @top-right{content:string(doctitle, first);font:italic 8.5pt Charter,Georgia,'Times New Roman',serif;color:#777}}
+@page:first{@top-left{content:none}@top-right{content:none}}
+:root{--f:Charter,Georgia,'Times New Roman',serif;--ink:#111;--mid:#6b6b6b;--rule:#9a9a9a;--hair:#d9d9d9}
+*{box-sizing:border-box}
+.strings{string-set:doctitle attr(data-title), footer attr(data-footer);height:0}
+body{font-family:var(--f);font-size:10.3pt;line-height:1.48;font-variant-numeric:lining-nums;color:var(--ink);margin:0;text-align:justify;hyphens:auto;hyphenate-limit-chars:9 4 4;orphans:3;widows:3}
+p{margin:0 0 .62em}
+b,strong{font-weight:bold}
+a{color:inherit;text-decoration:none}
+.lab,.bl,.ph .k .f,.per .k{text-transform:uppercase;letter-spacing:.11em;color:var(--mid);font-weight:normal;font-style:normal;font-size:7.6pt}
+
+/* testata: titolo centrato come nel contratto, una riga per chi e quando, filetto corto */
+.head{text-align:center;position:relative;margin-bottom:10mm}
+.mast img{width:32mm;display:block;margin:0 auto 9mm}
+.mast .lab{position:absolute;right:0;top:0}
+.head>.lab{display:block;margin-bottom:3.2mm}
+h1{font-family:var(--f);font-weight:bold;font-size:15.5pt;line-height:1.3;letter-spacing:.2px;margin:0;text-align:center;hyphens:manual}
+.acc{display:none}
+.to{font-style:italic;color:var(--mid);font-size:9.8pt;margin-top:3.2mm}
+.head:after{content:"";display:block;width:18mm;border-top:.5pt solid var(--ink);margin:7mm auto 0}
+.lead p{margin:0 0 .6em}
+.lead{margin-bottom:1mm}
+.alto{margin:5mm 0 0}
+
+/* sezioni: numero e titolo in grassetto, come "Articolo 1 – Oggetto" */
+.sec{margin-top:1.9em;string-set:secn attr(data-n), sec attr(data-t)}
+.sec.newpage{break-before:page;margin-top:0}
+.rail{margin-bottom:.5em;break-after:avoid;text-align:left}
+.rail .n{font-weight:bold;margin-right:.35em}
+.rail h2{display:inline;font-family:var(--f);font-size:10.3pt;font-weight:bold;margin:0;hyphens:manual}
+.keep{break-inside:avoid}
+.sec>.body:last-child>*:last-child,.sec>.keep:last-child>.body>*:last-child{margin-bottom:0}
+.body h3{font-size:10.3pt;font-weight:normal;font-style:italic;margin:1em 0 .35em;break-after:avoid;text-align:left}
+.body h3:first-child{margin-top:0}
+.salto{break-before:page;height:0}
+
+/* righe chiave | testo: due colonne senza filetti, una sola forma per voci, cifre, fasi, periodi */
+/* a tabella (non flex né float): è l'unica forma che WeasyPrint spezza bene tra due pagine */
+.r{display:table;width:100%;table-layout:fixed;margin:0 0 .62em;break-inside:avoid;text-align:left}
+/* voci e fasi possono essere lunghe: testo nel flusso (si spezza tra le pagine), chiave ancorata in alto a sinistra */
+.r.ph,.r.exp{display:block;position:relative;padding-left:40mm;min-height:4.4em;break-inside:auto}
+.r.exp{min-height:3em}
+.r.ph>.k,.r.exp>.k{display:block;position:absolute;left:0;top:0;width:34mm;padding-right:0}
+.r.ph>.v,.r.exp>.v{display:block}
+.r>.k{display:table-cell;width:40mm;padding-right:6mm;vertical-align:top;hyphens:manual;break-inside:avoid}
+.r>.v{display:table-cell;vertical-align:top;text-align:justify}
+.r>.v>*:last-child{margin-bottom:0}
+.k b{display:block}
+.exp .k .L{font-weight:bold}
+.exp .k .L:before{content:"("}
+.exp .k .L:after{content:")"}
+.exp .lab,.r .v .lab{display:block;margin:.6em 0 .25em}
+.fig .k .big{font-weight:bold}
+.ph .k .f,.ph .k .d{display:block;line-height:1.5}
+.ph .k .d,.per .v,.note{font-style:italic;color:var(--mid);font-size:9.8pt}
+.note{margin:0 0 .6em}
+.note p{margin:0}
+.close>.k{display:none}
+
+/* elenchi: come nel contratto */
+ul,ol{margin:0 0 .62em;padding:0;list-style:none}
+ul li{position:relative;padding-left:6mm;margin-bottom:.28em}
+ul li:before{content:"•";position:absolute;left:2.2mm}
+ol{counter-reset:i}
+ol li{counter-increment:i;position:relative;padding-left:6mm;margin-bottom:.32em;break-inside:avoid}
+ol li:before{content:counter(i) ".";position:absolute;left:0;width:4.4mm;text-align:right}
+ol li:last-child,ul li:last-child{margin-bottom:0}
+li p{margin:0}
+
+/* riquadro: un tipo solo, due filetti sopra e sotto, etichetta in maiuscoletto */
+.box{break-inside:avoid;border-top:.5pt solid var(--rule);border-bottom:.5pt solid var(--rule);padding:.85em 0 .95em;margin:1em 0 1.1em}
+.box .bl{display:block;margin-bottom:.45em;text-align:left}
+.box>*:last-child{margin-bottom:0}
+.alto .box{margin:0 0 .4em}
+.keep>.body>.box:first-child{margin-top:.2em}
+
+/* fila di cifre: stessi due filetti, celle divise da un filetto verticale */
+.tiles{display:flex;break-inside:avoid;border-top:.5pt solid var(--rule);border-bottom:.5pt solid var(--rule);margin:1em 0 1.1em;text-align:left}
+.tiles .t{flex:1;min-width:0;padding:.75em 5mm .8em;border-left:.5pt solid var(--hair)}
+.tiles .t:first-child{border-left:0;padding-left:0}
+.tiles .big{display:block;font-weight:bold;font-size:12.5pt;line-height:1.3}
+.tiles .d{display:block;font-size:9pt;line-height:1.4;color:var(--mid);margin-top:.1em;hyphens:manual}
+
+/* tabelle: solo filetti orizzontali */
+table{width:99.9%;border-collapse:collapse;margin:.3em 0 1em;font-size:9.8pt;line-height:1.45;text-align:left;hyphens:manual}
+th{text-align:left;font-weight:normal;text-transform:uppercase;letter-spacing:.11em;font-size:7.6pt;color:var(--mid);border-bottom:.5pt solid var(--ink);padding:0 4mm .5em 0}
+td{border-bottom:.5pt solid var(--hair);padding:.5em 4mm .5em 0;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}  /* l'ultima riga resta aperta: niente doppio filetto se sotto c'è un riquadro */
+tr{break-inside:avoid}
+blockquote{margin:0 0 .6em;padding-left:7mm;font-style:italic}
+
+/* stato: niente colore, il peso dice l'urgenza */
+.fatto,.aperto,.rischio{text-transform:uppercase;letter-spacing:.11em;font-size:7.6pt;white-space:nowrap}
+.fatto{color:var(--mid)}.rischio{font-weight:bold}
+
+/* firma */
+.firma{break-inside:avoid;margin-top:14mm;text-align:left}
+.firma .lab{display:block;margin-bottom:1mm}
+.firma .linea{height:16mm;border-bottom:.6pt solid var(--ink);width:70mm;margin-bottom:2mm}
+.firma .nome{font-weight:bold}
+.firma .ruolo{font-size:9.8pt;color:var(--mid)}
+.doc-date{text-align:right;color:var(--mid);margin-bottom:6mm}

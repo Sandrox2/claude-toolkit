@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ═══════════════════════════════════════════════
+   DOCUMENT SETTINGS
+   Stile: documento regolatorio/legale
+   Riferimento: dossier CE, fascicolo MDR, report tecnico
+═══════════════════════════════════════════════ */
+
+@page {
+  size: A4;
+  margin: 25mm 25mm 28mm 25mm;
+
+  @top-left {
+    content: "Lemons in the Room S.r.l.";
+    font-family: 'Inter', sans-serif;
+    font-size: 6.5pt;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: #A39C8E;
+  }
+
+  @top-right {
+    content: string(doc-label);
+    font-family: 'Inter', sans-serif;
+    font-size: 6.5pt;
+    color: #A39C8E;
+  }
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: 'Inter', sans-serif;
+    font-size: 7pt;
+    color: #C2BBAC;
+  }
+}
+
+@page :first {
+  @top-left  { content: ''; }
+  @top-right { content: ''; }
+}
+
+@page cover-page {
+  margin: 0;
+  @top-left    { content: ''; }
+  @top-right   { content: ''; }
+}
+
+/* ═══════════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10pt;
+  color: #2A2826;
+  background: white;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════
+   DATELINE — riga data lettera (marker DATA_BLOCK)
+═══════════════════════════════════════════════ */
+.doc-date {
+  font-family: 'Inter', sans-serif;
+  font-size: 9pt;
+  color: #666666;
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+/* ═══════════════════════════════════════════════
+   COVER — stile documento istituzionale
+   NO barre colorate. Logo in BN. Griglia formale.
+═══════════════════════════════════════════════ */
+.cover {
+  page: cover-page;
+  page-break-after: always;
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  background: white;
+}
+
+.cover-inner {
+  padding: 52px 56px 52px 56px;
+  height: 297mm;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Logo in grigio — non colorato */
+.cover-logo img {
+  height: 32px;
+  width: auto;
+  filter: grayscale(100%) brightness(0.35);
+}
+
+/* Linea divisoria dopo logo */
+.cover-rule {
+  border: none;
+  border-top: 1px solid #E5DED2;
+  margin: 28px 0 0 0;
+  display: block;
+}
+
+/* COVER LAYOUT (locked 29/07): poster-style, bottom-anchored — spacer sopra
+   spinge titolo+subtitle in basso, non al centro. Coerente con la cover slide. */
+.cover-spacer { flex: 1 1 auto; min-height: 40mm; display: block; }
+.cover-rule-accent { height: 2px; background: #F05A28; width: 60px; margin: 18px 0; }
+
+/* Etichetta tipo documento */
+.cover-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 7.5pt;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #9C9284;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  string-set: doc-label content();
+}
+
+/* Titolo documento — serif, autorevole */
+.cover-title {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 32pt;
+  font-weight: 600;
+  color: #232019;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin-bottom: 0;
+}
+
+/* Sottotitolo */
+.cover-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 10.5pt;
+  font-weight: 300;
+  color: #6E6658;
+  line-height: 1.5;
+}
+
+/* Dati aziendali in fondo — strutturati, formali */
+.cover-footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.cover-footer-rule {
+  border: none;
+  border-top: 1px solid #E5DED2;
+  margin-bottom: 18px;
+}
+
+.cover-footer-grid {
+  display: table;
+  width: 100%;
+}
+
+.cover-footer-col {
+  display: table-cell;
+  vertical-align: top;
+  width: 38%;
+}
+
+.cover-footer-col-date {
+  display: table-cell;
+  vertical-align: top;
+  width: 24%;
+}
+
+.cover-footer-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 6.5pt;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #A39C8E;
+  margin-bottom: 3px;
+}
+
+.cover-footer-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 8pt;
+  color: #3A362E;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY — H1 (estratto per cover, nascosto nel body)
+═══════════════════════════════════════════════ */
+h1 { display: none; }
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY — H2 sezioni principali
+═══════════════════════════════════════════════ */
+h2 {
+  font-family: 'Inter', sans-serif;
+  font-size: 11pt;
+  font-weight: 600;
+  color: #232019;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  page-break-after: avoid;
+  letter-spacing: -0.01em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #EBE4D6;
+}
+
+h2:first-of-type { margin-top: 0; }
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY — H3 sotto-sezioni
+   NO bordi colorati. Testo grigio scuro + peso.
+═══════════════════════════════════════════════ */
+h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: #4A4438;
+  margin-top: 12px;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  page-break-after: avoid;
+}
+
+/* ═══════════════════════════════════════════════
+   PARAGRAFI
+═══════════════════════════════════════════════ */
+p {
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 7px;
+  color: #3A362E;
+  orphans: 3;
+  widows: 3;
+  text-align: justify;
+  hyphens: none;
+}
+
+strong { font-weight: 600; color: #232019; }
+em { font-style: italic; color: #55503F; }
+
+/* ═══════════════════════════════════════════════
+   LISTE UL — trattino formale
+═══════════════════════════════════════════════ */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 10px 0;
+}
+
+ul li {
+  padding-left: 14px;
+  position: relative;
+  margin-bottom: 4px;
+  color: #3A362E;
+  line-height: 1.55;
+  font-family: 'Inter', sans-serif;
+}
+
+ul li::before {
+  content: '\2013';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #8A8272;
+  line-height: 1.55;
+}
+
+/* ═══════════════════════════════════════════════
+   LISTE OL
+═══════════════════════════════════════════════ */
+ol {
+  list-style: decimal;
+  padding-left: 20px;
+  margin: 4px 0 10px 0;
+}
+
+ol li {
+  margin-bottom: 4px;
+  color: #3A362E;
+  padding-left: 4px;
+  line-height: 1.55;
+  font-family: 'Inter', sans-serif;
+}
+
+ol li::marker {
+  color: #6E6658;
+  font-weight: 500;
+  font-size: 9pt;
+}
+
+/* ═══════════════════════════════════════════════
+   BLOCKQUOTE — citazione normativa
+   Sfondo neutro grigio, niente colore
+═══════════════════════════════════════════════ */
+blockquote {
+  border-left: 3px solid #E8A47E;
+  background: #FBF6EE;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 18px;
+  margin: 14px 0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 9.5pt;
+  font-style: italic;
+  color: #55503F;
+  line-height: 1.55;
+}
+
+blockquote p {
+  margin-bottom: 0;
+  text-align: left;
+  font-family: 'Source Serif 4', Georgia, serif;
+}
+
+/* ═══════════════════════════════════════════════
+   HR — nascosto
+═══════════════════════════════════════════════ */
+hr { display: none; }
+
+/* ═══════════════════════════════════════════════
+   TABELLE — formale, header grigio scuro
+═══════════════════════════════════════════════ */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 12px 0 16px 0;
+  font-size: 9pt;
+  font-family: 'Inter', sans-serif;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #EBE4D6;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+thead th {
+  background: #3A362E;
+  color: #FAF5ED;
+  padding: 7px 11px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 6.5pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+tbody td {
+  padding: 8px 11px;
+  border-bottom: 1px solid #EFE9DC;
+  color: #3A362E;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+tbody tr:nth-child(even) td { background: #FBF8F1; }
+tbody tr:last-child td { border-bottom: none; }
+
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="cover-inner">
+
+    <div class="cover-logo">
+      <img src="$LOGO_DARK_PATH$" alt="Lemons in the Room">
+    </div>
+    <hr class="cover-rule">
+
+    <div class="cover-spacer"></div>
+
+    <div class="cover-label">$DOC_LABEL$</div>
+    <div class="cover-title">$DOC_TITLE$</div>
+    <div class="cover-rule-accent"></div>
+    <div class="cover-subtitle">$DOC_SUBTITLE$</div>
+
+    <div class="cover-footer">
+      <hr class="cover-footer-rule">
+      <div class="cover-footer-grid">
+        <div class="cover-footer-col">
+          <div class="cover-footer-label">Fabbricante</div>
+          <div class="cover-footer-value">$DOC_MANUFACTURER$</div>
+        </div>
+        <div class="cover-footer-col">
+          <div class="cover-footer-label">$DOC_META_LABEL$</div>
+          <div class="cover-footer-value">$DOC_META_VALUE$</div>
+        </div>
+        <div class="cover-footer-col-date">
+          <div class="cover-footer-label">Data</div>
+          <div class="cover-footer-value">$DOC_DATE$</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONTENUTO -->
+$BODY$
+
+</body>
+</html>

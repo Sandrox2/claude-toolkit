@@ -1,0 +1,127 @@
+/* Lemons docs v2 | stile approvato da Ale il 17/11/2026 (proposta Calzavara)
+   Times New Roman, nero e grigio, unico colore l'accento arancio sotto il titolo.
+   Dal 07/12/2026 non è più lo stile predefinito dei documenti (ora lemons_doc.css): si usa con --stile griglia.
+   Griglia: rail 38mm (numero + titolo sezione) | chiave 34mm | testo. */
+@font-face{font-family:"LT";src:url("file:///System/Library/Fonts/Supplemental/Times New Roman.ttf");font-weight:400;font-style:normal}
+@font-face{font-family:"LT";src:url("file:///System/Library/Fonts/Supplemental/Times New Roman Italic.ttf");font-weight:400;font-style:italic}
+@font-face{font-family:"LT";src:url("file:///System/Library/Fonts/Supplemental/Times New Roman Bold.ttf");font-weight:700;font-style:normal}
+@font-face{font-family:"LT";src:url("file:///System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf");font-weight:700;font-style:italic}
+
+@page{size:A4;margin:22mm 20mm 19mm 20mm;
+ @top-left{content:string(doctitle, first);font-family:LT;font-size:7pt;letter-spacing:.09em;text-transform:uppercase;color:#8C8F95;vertical-align:bottom;padding-bottom:5mm}
+ @top-right{content:string(secn, first) "\2003" string(sec, first);font-family:LT;font-size:7pt;letter-spacing:.09em;text-transform:uppercase;color:#8C8F95;vertical-align:bottom;padding-bottom:5mm}
+ @bottom-left{content:string(footer, first);font-family:LT;font-size:6.6pt;letter-spacing:.06em;text-transform:uppercase;color:#8C8F95;vertical-align:top;padding-top:6mm}
+ @bottom-right{content:counter(page) " / " counter(pages);font-family:LT;font-size:8pt;color:#8C8F95;vertical-align:top;padding-top:6mm}}
+@page:first{margin-top:12mm;@top-left{content:none}@top-right{content:none}}
+:root{--ink:#1A1C21;--txt:#2A2D33;--mid:#6E7178;--soft:#9A9CA1;--rule:#E1DDD6;--acc:#FF8731}
+*{box-sizing:border-box}
+html{font-kerning:normal}
+body{font-family:LT,serif;color:var(--txt);font-size:10.5pt;line-height:15pt;margin:0;hyphens:manual;orphans:3;widows:3}
+p{margin:0 0 7.5pt}
+b,strong{font-weight:600;color:var(--ink)}
+a{color:inherit;text-decoration:none;border-bottom:.4pt solid var(--soft)}
+.lab{font-size:7.4pt;line-height:12pt;letter-spacing:.09em;text-transform:uppercase;color:var(--mid)}
+.strings{string-set:doctitle attr(data-title), footer attr(data-footer);height:0}
+
+/* testata */
+.mast{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:3.5mm;border-bottom:.4pt solid var(--rule);margin-bottom:5.5mm}
+.mast img{height:8.5mm;display:block}
+.mast .lab{color:var(--soft);padding-bottom:.4mm}
+h1{font-family:LT;font-weight:700;font-size:28pt;line-height:31pt;color:var(--ink);margin:1.2mm 0 0}
+.acc{width:10mm;height:1.2pt;background:var(--acc);margin:3.6mm 0 3.4mm}
+.lead{font-size:12pt;line-height:17pt;color:var(--ink);max-width:166mm;margin-bottom:2.5mm}
+.lead p{margin:0 0 4pt}
+.to{font-size:9.2pt;color:var(--mid)}
+
+/* sezioni */
+.sec{border-top:.6pt solid var(--ink);padding-top:3.4mm;margin-top:8mm;string-set:secn attr(data-n), sec attr(data-t)}
+.sec:after{content:"";display:block;clear:both}
+.sec.first{margin-top:5.5mm}
+.sec.newpage{break-before:page;margin-top:0}
+.rail{float:left;width:38mm;padding-right:5mm}
+.rail .n{display:block;font-size:8.5pt;line-height:12pt;letter-spacing:.12em;color:var(--mid);margin-bottom:.8mm}
+.rail h2{font-family:LT;font-weight:400;font-size:13.5pt;line-height:17pt;color:var(--ink);margin:0}
+.body{margin-left:38mm}
+.keep{break-inside:avoid}
+.keep:after{content:"";display:block;clear:both}
+.keep>.body>*:last-child{margin-bottom:7.5pt}
+.keep>.body>.r:last-child{border-bottom:.4pt solid var(--rule);padding-bottom:1.5mm}
+.keep:last-child>.body>*:last-child{margin-bottom:0}
+.keep:last-child>.body>.r:last-child{border-bottom:0;padding-bottom:0}
+.body>*:last-child{margin-bottom:0}
+.body h3{font-weight:600;font-size:10.8pt;line-height:14.6pt;color:var(--ink);margin:4mm 0 1.5mm;break-after:avoid}
+.body h3:first-child{margin-top:0}
+.salto{break-before:page;height:0}
+
+/* righe chiave | valore */
+.r{display:flex;padding:1.4mm 0 1.5mm;border-bottom:.4pt solid var(--rule);break-inside:avoid}
+.r:first-child{padding-top:.3mm}
+.r.last,.r:last-child{border-bottom:0;padding-bottom:0}
+.r>.k{flex:none;width:34mm;padding-right:3mm}
+.r>.v{flex:1;min-width:0}
+.r>.v>*:last-child{margin-bottom:0}
+.k b{display:block}
+
+/* voce (A / B) */
+.exp{padding:1.8mm 0 2mm}
+.exp .k .L{display:block;font-weight:400;font-size:25pt;line-height:25pt;color:var(--ink);margin-bottom:1.6mm}
+.exp .k b{font-weight:600;font-size:10pt;line-height:13.4pt}
+.exp .lab,.r .v .lab{display:block;margin:1.6mm 0 .5mm}
+.close{padding-top:2.2mm}
+
+/* elenchi */
+ul{list-style:none;padding:0;margin:0 0 7.5pt}
+ul li{padding-left:5mm;position:relative;margin-bottom:.3mm}
+ul li:before{content:"–";position:absolute;left:0;color:var(--mid)}
+ol{list-style:none;margin:0 0 7.5pt;padding:0;counter-reset:i}
+ol li{counter-increment:i;position:relative;padding-left:6.5mm;margin-bottom:1.1mm;break-inside:avoid}
+ol li:before{content:counter(i);position:absolute;left:0;width:3.6mm;text-align:right;color:var(--mid);font-size:8.6pt}
+ol li:last-child,ul li:last-child{margin-bottom:0}
+li p{margin:0}
+
+/* cifre */
+.fig{align-items:flex-start;padding:3.2mm 0 3.4mm}
+.fig>.v{padding-top:7.4pt}
+.fig .k .big{font-weight:400;font-size:22pt;line-height:22pt;color:var(--ink);letter-spacing:-.01em}
+.note{margin-left:34mm;font-size:9pt;line-height:13.4pt;font-style:italic;color:var(--mid);padding-top:3mm}
+.note p{margin:0}
+
+/* periodi e fasi */
+.per .k{font-size:7.4pt;line-height:13.4pt;letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
+.per .v{font-size:9.3pt;line-height:13.8pt;font-style:italic;color:var(--mid)}
+.per{padding-bottom:2.8mm}
+.ph{padding:3.4mm 0 3.2mm}
+.ph .k .f,.ph .k .d{display:block;font-size:7.4pt;line-height:12pt;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+.ph .k b{font-weight:600;font-size:10.8pt;line-height:14.6pt;margin:.2mm 0}
+
+/* tabelle */
+/* 99.9%: a 100% esatto WeasyPrint, per un arrotondamento, spinge la tabella sotto il titolo di sezione */
+table{width:99.9%;border-collapse:collapse;margin:0 0 7.5pt;font-size:9.6pt;line-height:13.6pt}
+th{text-align:left;font-weight:400;font-size:7.4pt;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);border-bottom:.6pt solid var(--ink);padding:0 3mm 1.2mm 0}
+td{border-bottom:.4pt solid var(--rule);padding:1.4mm 3mm 1.4mm 0;vertical-align:top}
+tr{break-inside:avoid}
+blockquote{margin:0 0 7.5pt;padding-left:4mm;border-left:1.2pt solid var(--acc);font-style:italic;color:var(--ink)}
+
+/* firma */
+.firma{break-inside:avoid;margin-top:10mm;padding-top:5mm;border-top:.4pt solid var(--rule)}
+.firma .lab{display:block;margin-bottom:1.5mm}
+.firma .linea{height:16mm;border-bottom:.6pt solid var(--ink);width:70mm;margin-bottom:2.5mm}
+.firma .nome{font-weight:600;color:var(--ink)}
+.firma .ruolo{font-size:9pt;color:var(--mid)}
+.doc-date{text-align:right;font-size:9.5pt;color:var(--mid);margin-bottom:6mm}
+
+/* riquadri (07/12/2026): un tipo solo, a filetto, senza colore */
+.box{break-inside:avoid;margin:0 0 7.5pt;padding:2.6mm 4.5mm 3mm 4.5mm;border:.5pt solid #CFCBC4}
+.box .bl{display:block;font-size:7.4pt;line-height:12pt;letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin-bottom:.9mm}
+.box>*:last-child{margin-bottom:0}
+.box p{margin-bottom:4pt}
+.r+.box,.tiles+.box,table+.box{margin-top:3.4mm}
+.alto{margin-top:5mm}
+.tiles{display:flex;break-inside:avoid;margin:0 0 7.5pt;border:.5pt solid #CFCBC4}
+.tiles .t{flex:1;min-width:0;padding:2.6mm 4mm 2.8mm 4mm;border-left:.5pt solid #CFCBC4}
+.tiles .t:first-child{border-left:0}
+.tiles .big{display:block;font-size:18pt;line-height:22pt;color:var(--ink)}
+.tiles .d{display:block;font-size:8.6pt;line-height:12pt;color:var(--mid);margin-top:.8mm}
+.alto .tiles{margin-top:4mm}
+.fatto,.aperto,.rischio{font-size:7.4pt;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.fatto{color:var(--mid)}.aperto{color:var(--ink)}.rischio{color:var(--ink);font-weight:700}

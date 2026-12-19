@@ -1,0 +1,39 @@
+/* Contratto Lemons | stile approvato da Ale il 17/11/2026 (MODELLO_CONTRATTO.pdf, Distribution Agreement).
+   Georgia giustificato, logo centrato, titolo maiuscolo spaziato, riquadri parti, articoli in maiuscoletto.
+   Usato da render_v2.py --stile contratto-lemons. I testi di testata/piede arrivano da .strings. */
+@page {
+  size: A4; margin: 25mm;
+  @bottom-center { content: string(pagina) " " counter(page) " " string(di) " " counter(pages); font: 8pt Georgia; color: #777; }
+  @top-right { content: string(running); font: italic 8pt Georgia; color: #777; }
+}
+@page:first { @top-right { content: none; } }
+.strings { string-set: running attr(data-running), pagina attr(data-pagina), di attr(data-di); height: 0; }
+body { font: 10.2pt/1.6 Georgia; color: #222; text-align: justify; }
+.first { border-bottom: 1px solid #222; padding-bottom: 6mm; margin-bottom: 8mm; }
+.first .logo { width: 38mm; display: block; margin: 0 auto 12mm; }
+.first h1 { text-align: center; font: normal 22pt Georgia; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.sub { text-align: center; font-style: italic; color: #777; margin: 3mm 0 10mm; }
+.parties { display: flex; gap: 8mm; margin-bottom: 5mm; }
+.party { flex: 1; border: 1px solid #ccc; padding: 4mm 5mm; font-size: 9.5pt; text-align: left; }
+.pl { font-variant: small-caps; letter-spacing: .08em; color: #8756FA; margin-bottom: 1mm; }
+.pre { font-style: italic; }
+h2 { font: bold 10.5pt Georgia; font-variant: small-caps; letter-spacing: .06em; margin: 7mm 0 2.5mm; page-break-after: avoid; text-align: left; }
+h2 .n { margin-right: 3mm; }
+h3 { font: bold 10pt Georgia; margin: 5mm 0 2mm; page-break-after: avoid; text-align: left; }
+p { margin: 0 0 2.5mm; }
+.cn { font-weight: bold; margin-right: 2.5mm; }
+.li { padding-left: 8mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 8mm; }
+li { margin-bottom: 1.5mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; text-align: left; }
+th, td { border: 1px solid #ccc; padding: 2mm 3mm; vertical-align: top; }
+th { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; color: #8756FA; }
+.newpage { page-break-before: always; }
+.salto { page-break-after: always; }
+.firme { display: flex; gap: 12mm; margin-top: 14mm; page-break-inside: avoid; text-align: left; }
+.firma { flex: 1; font-size: 9.5pt; }
+.firma .linea { border-bottom: 1px solid #222; height: 16mm; margin: 2mm 0 2mm; }
+.firma .ruolo { color: #777; }
+
+a { color: inherit; text-decoration: none; }
+.firme-blocco { break-inside: avoid; page-break-inside: avoid; }
