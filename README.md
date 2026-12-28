@@ -110,6 +110,21 @@ cp -R claude-toolkit/skills/voli ~/.claude/skills/
 
 Start a new Claude Code session and ask *“Cerca un volo da Firenze a Palermo a febbraio”* (“Find a flight from Florence to Palermo in February”). For the others, read the skill's `SKILL.md`: it names the tools it needs and the services they talk to.
 
+## Skills and plugins from others
+
+Used here too, written by other people. They are not copied into this repository: install each one from its author.
+
+| Name | What it does | Install |
+|---|---|---|
+| [caveman](https://github.com/JuliusBrussee/caveman) | Very short answers, far fewer tokens | `claude plugin marketplace add JuliusBrussee/caveman` then `claude plugin install caveman@caveman` |
+| [i-have-adhd](https://github.com/ayghri/i-have-adhd) | Answers that start with the next action | `npx skills add ayghri/i-have-adhd` |
+| [no-ai-slop](https://github.com/petergyang/no-ai-slop) | Makes a draft sound human (also copied in `skills/`) | `npx skills add petergyang/no-ai-slop` |
+| [TypeSafe](https://github.com/typesafe-ai/skills) | How to build with Jev | `claude plugin marketplace add typesafe-ai/skills` then `claude plugin install typesafe@typesafe-ai` |
+| [Hunter](https://github.com/hunter-io/claude-plugin) | Finds professional email addresses | `claude plugin marketplace add hunter-io/claude-plugin` then `claude plugin install hunter@hunter` |
+| [Notion](https://github.com/anthropics/claude-plugins-official) | Notion from Claude Code | `claude plugin install Notion@claude-plugins-official` |
+| [Firecrawl](https://github.com/firecrawl/skills) | Reads and crawls websites | `npx skills add firecrawl/skills` |
+| [kami](https://github.com/tw93/kami) | Typeset documents | `npx skills add tw93/kami` |
+
 ## Repository map
 
 ```text
