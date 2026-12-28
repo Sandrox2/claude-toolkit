@@ -22,20 +22,27 @@
   font-weight:200 900; font-display:block;
 }
 
-/* ---- DESIGN TOKENS ---- */
+/* ---- DESIGN TOKENS ----
+   Colori del brandbook (MARKETING/BRANDBOOK_2025-12.pdf), scelti da Ale il 22/12/2026.
+   L'arancio su crema si legge poco: solo per forme, linee e una parola chiave in un titolo.
+   Le scritte piccole sono sempre nere o grigie. */
 :root{
-  --orange:#F05A28;
-  --orange-soft:#FF7A45;
-  --navy:#182B6A;
-  --magenta:#D0358A;
-  --bg:#FAF5ED;          /* slide background (cream)        */
-  --card:#FFFFFF;        /* card on cream                   */
-  --card-cream:#FBF4EA;  /* subtle card on cream            */
-  --ink:#2B2B2B;         /* body text                       */
-  --ink-soft:#5A5A5A;    /* secondary body                  */
-  --meta:#A89F92;        /* labels / meta                   */
-  --line:#ECE3D5;        /* hairline borders                */
-  --tint:#FFF1E9;        /* orange tint highlight box       */
+  --orange:#FF8731;        /* Lemons Orange                     */
+  --orange-soft:#FF9E54;   /* Lemons Light Orange, su foto e nero */
+  --purple:#8756FA;        /* Lemons Purple: secondo accento, poco */
+  --black:#03091B;         /* Lemons Black: titoli, numeri, scritte piccole */
+  --navy:var(--black);     /* nomi dei deck gia' fatti: restano validi */
+  --magenta:var(--purple);
+  --bg:#FFF5EE;            /* Lemons Light Orange Background    */
+  --card:#FFFFFF;
+  --card-cream:#FFFAF6;    /* card appena staccata dal fondo    */
+  --card-purple:#F8F6FF;   /* Lemons Light Purple Background    */
+  --ink:#1C2233;           /* testo: nero Lemons ammorbidito    */
+  --ink-soft:#4F5564;
+  --meta:#6E7382;          /* etichette piccole                 */
+  --line:#F2E0D3;
+  --line-purple:#DFD4FF;
+  --tint:#FFE7D6;          /* arancio al 20% sul bianco         */
   --W:1280px; --H:720px;
 }
 
@@ -75,22 +82,22 @@ body{
 .eyebrow{
   font-family:'Bricolage'; font-weight:700;
   font-size:17px; letter-spacing:.14em; text-transform:uppercase;  /* ~13pt */
-  color:var(--orange); margin-bottom:16px;
+  color:var(--black); margin-bottom:16px;
 }
-.eyebrow.navy{color:var(--navy)}
+.eyebrow.navy{color:var(--black)}
 
 .h1{
   font-family:'Bricolage'; font-weight:800;
   font-size:60px; line-height:1.03; letter-spacing:-.02em;          /* ~45pt */
-  color:var(--navy);
+  color:var(--black);
 }
 .h1 .or{color:var(--orange)}
-.h1 .na{color:var(--navy)}
+.h1 .na{color:var(--black)}
 
 .title{          /* slide content title */
   font-family:'Bricolage'; font-weight:800;
   font-size:54px; line-height:1.05; letter-spacing:-.016em;          /* ~40pt */
-  color:var(--navy); margin-bottom:8px;
+  color:var(--black); margin-bottom:8px;
 }
 .title .or{color:var(--orange)}
 .subtitle{
@@ -137,7 +144,7 @@ body{
 }
 .card-title{
   font-family:'Bricolage'; font-weight:700; font-size:28px;          /* ~21pt */
-  color:var(--navy); margin-bottom:10px; line-height:1.15;
+  color:var(--black); margin-bottom:10px; line-height:1.15;
 }
 .card-title.or{color:var(--orange)}
 
@@ -145,16 +152,16 @@ body{
 .stat{
   font-family:'Bricolage'; font-weight:700;
   font-size:88px; line-height:.95; letter-spacing:-.03em;            /* ~66pt */
-  color:var(--navy); font-variant-numeric:tabular-nums;
+  color:var(--black); font-variant-numeric:tabular-nums;
 }
-.stat-label{font-size:21px; color:#333333; margin-top:12px; font-weight:500} /* ~16pt */
+.stat-label{font-size:21px; color:var(--ink); margin-top:12px; font-weight:500} /* ~16pt */
 
 /* ---- STAT CARD (locked 29/07): compact, tint bg, fixed zones so numbers of
    different length/glyph-height (14 vs €480k vs 92%) sit on the same baseline
    instead of looking crooked. Replaces full-height white .card for stat grids —
    that read as an oversized, playful consumer-app tile, not an investor deck. ---- */
 .card.stat-card{
-  background:#F1EAD9; border:none; border-radius:10px;
+  background:var(--tint); border:none; border-radius:10px;
   padding:28px 26px; height:200px;
   display:flex; flex-direction:column;
 }
@@ -163,12 +170,12 @@ body{
 .stat-card .num-zone{flex:1; display:flex; align-items:flex-end; margin-top:16px}
 .stat-card .stat{font-size:54px; margin:0}
 .stat-card .lbl-zone{height:28px; display:flex; align-items:center; margin-top:12px}
-.stat-card .stat-label{font-size:22px; color:#333333; margin:0}
+.stat-card .stat-label{font-size:22px; color:var(--ink); margin:0}
 
-/* ---- CHIP (navy, per owns/focus) — NO bullet lists in decks ---- */
+/* ---- CHIP (nero su viola chiaro, per owns/focus) — NO bullet lists in decks ---- */
 .chips{display:flex; flex-wrap:wrap; gap:9px}
 .chip{
-  background:#EEF1F8; color:var(--navy);
+  background:var(--card-purple); border:1px solid var(--line-purple); color:var(--black);
   font-family:'Bricolage'; font-weight:600; font-size:17px;
   padding:9px 16px; border-radius:12px;
 }
@@ -176,7 +183,7 @@ body{
 /* ---- PILL / TAG ---- */
 .pills{display:flex; flex-wrap:wrap; gap:10px}
 .pill{
-  background:var(--tint); color:var(--orange);
+  background:var(--tint); color:var(--black);
   font-family:'Bricolage'; font-weight:700; font-size:16px;          /* ~12pt */
   padding:10px 18px; border-radius:999px;
 }
@@ -186,23 +193,23 @@ body{
   flex:0 0 auto; margin-top:22px;
   background:var(--tint); border-radius:18px; padding:22px 28px;
 }
-.hbox .hl{font-family:'Bricolage'; font-weight:700; color:var(--orange);
+.hbox .hl{font-family:'Bricolage'; font-weight:700; color:var(--black);
   font-size:16px; letter-spacing:.06em; text-transform:uppercase; margin-bottom:7px}
 .hbox .hb{font-size:21px; color:var(--ink); line-height:1.4}        /* ~16pt */
 
 /* ============================================================
    COVER — sober. Cream background, soft peach corner wash,
-   navy/orange type. NOT a saturated full-bleed gradient.
+   black type, one orange word. NOT a saturated full-bleed gradient.
    ============================================================ */
 .cover{
   background:
-    radial-gradient(90% 80% at 100% 0%, #FFE6D2 0%, rgba(255,230,210,0) 55%),
-    radial-gradient(80% 80% at 0% 100%, #FBEFE0 0%, rgba(251,239,224,0) 60%),
+    radial-gradient(90% 80% at 100% 0%, #FFDDC4 0%, rgba(255,221,196,0) 55%),
+    radial-gradient(80% 80% at 0% 100%, #F8F6FF 0%, rgba(248,246,255,0) 60%),
     var(--bg);
 }
-.cover .pad, .cover{color:var(--navy)}
-.cover .eyebrow{color:var(--orange)}
-.cover .h1{color:var(--navy)}
+.cover .pad, .cover{color:var(--black)}
+.cover .eyebrow{color:var(--black)}
+.cover .h1{color:var(--black)}
 .cover .h1 .or{color:var(--orange)}
 .cover .subtitle{color:var(--ink-soft)}
 
@@ -215,13 +222,13 @@ body{
 .cover .h1{font-size:84px; line-height:.98}
 .cover .rule{height:2px; background:var(--orange); width:120px; margin-top:22px}
 .cover .subtitle{margin-top:16px; max-width:560px}
-/* COVER HARDENING (2026-06-01): la cover e SEMPRE crema con testo navy/arancio.
+/* COVER HARDENING (2026-06-01): la cover e SEMPRE crema con testo nero e una parola arancio.
    Anche se l'HTML usa .white per logo o testo, qui forziamo i colori brand leggibili.
    Questo impedisce la cover "bianco-su-crema" illeggibile. NON rimuovere. */
 .cover .logo-tr, .cover .logo-tr.white{filter:none !important}   /* sempre logo a colori */
-.cover .pad, .cover{color:var(--navy) !important}
-.cover .eyebrow{color:var(--orange) !important}
-.cover .h1, .cover h1, .cover .title{color:var(--navy) !important}
+.cover .pad, .cover{color:var(--black) !important}
+.cover .eyebrow{color:var(--black) !important}
+.cover .h1, .cover h1, .cover .title{color:var(--black) !important}
 .cover .h1 .or{color:var(--orange) !important}
 .cover .subtitle{color:var(--ink-soft) !important}
 .cover .cover-foot{color:var(--meta) !important}
@@ -236,7 +243,7 @@ body{
 }
 .infobox .k{font-size:13px; letter-spacing:.1em; text-transform:uppercase;
   color:var(--meta); font-weight:700; margin-bottom:5px}
-.infobox .v{font-size:22px; color:var(--navy); font-weight:700; font-family:'Bricolage'}
+.infobox .v{font-size:22px; color:var(--black); font-weight:700; font-family:'Bricolage'}
 
 /* ============================================================
    CLOSING — split peach/white contact card (ref: ale.pdf)
@@ -245,13 +252,13 @@ body{
 .closing{display:flex; width:var(--W); height:var(--H); overflow:hidden}
 .closing .left{
   flex:0 0 50%; position:relative;
-  background:linear-gradient(160deg,#FBDDC4 0%,#F7CBA8 100%);
+  background:linear-gradient(160deg,#FFE1CB 0%,#FFCFAD 100%);
   padding:70px 60px; display:flex; flex-direction:column; justify-content:flex-start;
 }
 .closing .left .role{font-family:'Bricolage'; font-weight:700; font-size:24px;
-  letter-spacing:.04em; text-transform:uppercase; color:var(--navy); opacity:.85}
+  letter-spacing:.04em; text-transform:uppercase; color:var(--black); opacity:.85}
 .closing .left .name{font-family:'Bricolage'; font-weight:800; font-size:68px;
-  line-height:.98; letter-spacing:-.02em; color:#2B2B2B; margin-top:8px}
+  line-height:.98; letter-spacing:-.02em; color:var(--black); margin-top:8px}
 .closing .right{
   flex:1; background:#fff; padding:70px 60px;
   display:flex; flex-direction:column;
@@ -265,10 +272,10 @@ body{
 }
 .contact .c .ico{
   width:36px; height:36px; border-radius:50%; background:var(--orange);
-  color:#fff; display:flex; align-items:center; justify-content:center;
+  color:var(--black); display:flex; align-items:center; justify-content:center;
   font-size:17px; flex:0 0 auto;
 }
-.contact .c .t{font-size:20px; color:var(--navy); font-weight:600}
+.contact .c .t{font-size:20px; color:var(--black); font-weight:600}
 .closing .quote{font-family:'Bricolage'; font-style:italic; font-weight:500;
   font-size:21px; color:var(--ink-soft); text-align:right; margin-top:auto; line-height:1.4}
 
@@ -281,10 +288,10 @@ body{
   background:var(--card); border:1px solid var(--line); border-radius:16px;
   padding:18px 30px; text-align:center; min-width:160px;
 }
-.org-node.lead{background:linear-gradient(135deg,#F0492A,#E0307E); border:none}
-.org-node.lead .n{color:#fff} .org-node.lead .r{color:rgba(255,255,255,.85)}
-.org-node .n{font-family:'Bricolage'; font-weight:700; font-size:22px; color:var(--navy)}
-.org-node .r{font-size:16px; color:var(--orange); font-weight:600; margin-top:3px}
+.org-node.lead{background:var(--black); border:none}
+.org-node .n{font-family:'Bricolage'; font-weight:700; font-size:22px; color:var(--black)}
+.org-node .r{font-size:16px; color:var(--ink-soft); font-weight:600; margin-top:3px}
+.org-node.lead .n{color:#fff} .org-node.lead .r{color:var(--orange-soft)}
 .org-rail{height:2px; background:var(--line); position:absolute}
 
 /* ---- ORG CHART — LINEAR / VERTICAL (Ale on top, one line down) ---- */
@@ -295,14 +302,14 @@ body{
 .orgv-row{display:flex; align-items:center; gap:22px; position:relative; z-index:1}
 .orgv-dot{width:16px; height:16px; border-radius:50%; background:var(--orange);
   border:3px solid var(--bg); flex:0 0 auto; margin-left:1px}
-.orgv-row.lead .orgv-dot{width:18px; height:18px; background:var(--magenta)}
+.orgv-row.lead .orgv-dot{width:18px; height:18px; background:var(--purple)}
 .orgv-card{flex:1; background:var(--card); border:1px solid var(--line);
   border-radius:14px; padding:13px 24px; display:flex; align-items:baseline; gap:14px}
-.orgv-row.lead .orgv-card{background:linear-gradient(135deg,#F0492A,#E0307E); border:none}
-.orgv-card .n{font-family:'Bricolage'; font-weight:700; font-size:21px; color:var(--navy)}
-.orgv-card .r{font-size:15px; color:var(--orange); font-weight:600}
+.orgv-row.lead .orgv-card{background:var(--black); border:none}
+.orgv-card .n{font-family:'Bricolage'; font-weight:700; font-size:21px; color:var(--black)}
+.orgv-card .r{font-size:15px; color:var(--ink-soft); font-weight:600}
 .orgv-row.lead .orgv-card .n{color:#fff}
-.orgv-row.lead .orgv-card .r{color:rgba(255,255,255,.9)}
+.orgv-row.lead .orgv-card .r{color:var(--orange-soft)}
 
 /* ============================================================
    PHOTO PATTERNS (added 2026-07-21, investor deck plan B)
@@ -312,8 +319,8 @@ body{
 .slide.photo{overflow:hidden}
 .photo-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
 .scrim{position:absolute; inset:0; z-index:1;
-  background:linear-gradient(90deg, rgba(24,43,106,.86) 0%, rgba(24,43,106,.55) 42%, rgba(24,43,106,0) 72%);}
-.scrim.bottom{background:linear-gradient(0deg, rgba(24,43,106,.88) 0%, rgba(24,43,106,.25) 40%, rgba(24,43,106,0) 70%);}
+  background:linear-gradient(90deg, rgba(3,9,27,.86) 0%, rgba(3,9,27,.55) 42%, rgba(3,9,27,0) 72%);}
+.scrim.bottom{background:linear-gradient(0deg, rgba(3,9,27,.88) 0%, rgba(3,9,27,.25) 40%, rgba(3,9,27,0) 70%);}
 .slide.photo .pad{z-index:2; position:relative}
 .slide.photo .title,.slide.photo .h1{color:#fff}
 .slide.photo .title .or,.slide.photo .h1 .or{color:var(--orange-soft)}
@@ -341,8 +348,8 @@ body{
   font-size:15px; font-weight:700; color:var(--meta); letter-spacing:.04em; white-space:nowrap}
 .map .axis-y.lo{top:auto; bottom:0}
 .dot{position:absolute; transform:translate(-50%,50%); text-align:center}
-.dot .d{width:18px; height:18px; border-radius:50%; background:var(--navy); margin:0 auto 6px;
+.dot .d{width:18px; height:18px; border-radius:50%; background:var(--black); margin:0 auto 6px;
   border:3px solid var(--bg); box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.dot .lbl{font-size:16px; font-weight:700; color:var(--navy); line-height:1.1}
-.dot.us .d{width:30px; height:30px; background:linear-gradient(135deg,#F0492A,#E0307E)}
-.dot.us .lbl{color:var(--orange); font-size:20px}
+.dot .lbl{font-size:16px; font-weight:700; color:var(--black); line-height:1.1}
+.dot.us .d{width:30px; height:30px; background:var(--orange)}
+.dot.us .lbl{color:var(--black); font-size:20px}

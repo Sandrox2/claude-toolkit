@@ -30,7 +30,7 @@ from firma_mail import TESTO as SIGNATURES, separa as separa_firma
 def _already_signed(body: str) -> bool:
     """True se il corpo si chiude gia con la firma di Ale.
 
-    Serve perche octopus propone corpi che l'LLM firma da solo ("A presto,\nAlessandro",
+    Serve perche un modello propone corpi che l'LLM firma da solo ("A presto,\nAlessandro",
     "Un cordiale saluto,\n\nAlessandro Napoli"): appendere la firma sopra a quella
     produce una bozza con DUE firme. Guardiamo solo la CODA (ultimi 220 char): una
     citazione del nome a meta testo non e' una firma.
@@ -180,6 +180,9 @@ def main():
                     inline_images=inline_images)
     rc, _, err = save_draft(account, msg.as_string())
     if rc == 0:
+        if html_body is None:
+            from stile_bozza import registra_bozza
+            registra_bozza(to_addr, subject, body, account)
         print(f"OK: draft saved to {DRAFTS.get(account, 'INBOX.Drafts')} ({account})")
         print(f"  To: {to_addr}")
         if cc: print(f"  Cc: {cc}")

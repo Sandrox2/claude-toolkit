@@ -21,6 +21,7 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -211,6 +212,9 @@ def main():
         os.replace(tmp, CACHE)
     except OSError:
         pass
+    sistema = os.path.join(HOME, ".local", "bin", "sistema")      # 22/12/2026: la storia dei file di sistema non dipende dalla memoria di nessuno
+    if os.path.exists(sistema):
+        subprocess.Popen([sistema, "auto"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
     if stampa:
         tot = sum(len(v) for v in mesi.values())
         print("transcript letti: %d | sessioni nel registro: %d | file del mese riscritti: %d" % (letti, tot, scritti))

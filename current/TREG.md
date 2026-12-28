@@ -1,16 +1,16 @@
 # treg: ricerca web e dati esterni | Created: 2026-10-28 | Owner: Alessandro Napoli
 
 > **Cos'è.** Dal 28/10/2026 ogni ricerca web (job su Filip, Hermes, Claude Code) passa da **treg** (treg.to), un catalogo di oltre 4.000 API a pagamento per chiamata, con un solo conto. Ale: "usiamo sempre treg". Exa diretto è spento (dal 03/12 anche la chiave e il lanciatore MCP sono tolti): i crediti erano finiti il 27/10, consumati dalla campagna investitori (vedi Changelog). Exa resta il motore principale, ma preso tramite treg.
-> **Come si usa (Ale 28/10: "ogni volta che c'è una ricerca specifica va letta la documentazione e si usano gli strumenti più idonei").** Ogni ricerca passa dalla skill **`ricerca-treg`** (Claude Code su megamac e Filip; in Hermes è la skill `ceo-vault/treg`, richiamata dal SOUL; l'agente `web-scout` la segue). La procedura: che ricerca è → §2 qui sotto → se manca, l'indice completo `TREG_CATALOGO.md` (113 piattaforme, 1.227 funzioni, si cerca con grep) o `catalog_search` → `catalog_get` → una chiamata piccola → si scala → si aggiorna la §2 se si è imparato qualcosa.
-> **Conto:** team `lemonsintheroom` (dal 03/12/2026; il vecchio `my-team-973` non si usa più: se `treg balance` lo nomina, la CLI è sul conto sbagliato e si rifà `treg login --token` con `TREG_HERMES_TOKEN`). Saldo: `treg balance`. Ricarica: `treg topup` (anche automatica). Il guardiano `salute` avvisa su Telegram sotto i $2.
+> **Come si usa (Ale 28/10: "ogni volta che c'è una ricerca specifica va letta la documentazione e si usano gli strumenti più idonei").** Ogni ricerca passa dalla skill **`ricerca-treg`** (Claude Code su megamac e Filip; in Hermes è la skill `ricerca-treg`, richiamata dal SOUL; l'agente `web-scout` la segue). La procedura: che ricerca è → §2 qui sotto → se manca, l'indice completo `TREG_CATALOGO.md` (113 piattaforme, 1.227 funzioni, si cerca con grep) o `catalog_search` → `catalog_get` → una chiamata piccola → si scala → si aggiorna la §2 se si è imparato qualcosa.
+> **Conto:** team `lemonsintheroom` (dal 03/12/2026; il vecchio `my-team-973` non si usa più: se `treg balance` lo nomina, la CLI è sul conto sbagliato e si rifà `treg login --token` con `TREG_HERMES_TOKEN`). Saldo: `treg balance`. Ricarica: `treg topup` (anche automatica). Sotto i 2 $ il guardiano `salute` segna un guasto.
 
 ## 1. Come è montato
 
 | Chi | Come chiama treg | Token | Tetto |
 |---|---|---|---|
-| Job su Filip (brief, ricerca-temi, radar, agente SALAK) e guardiano `salute` | HTTP, `fonti.treg()` in `tools/fonti.py`; CLI `treg balance` | dal 03/12 solo `TREG_HERMES_TOKEN` (conto nuovo) | |
-| Hermes (Telegram, Mattermost) | MCP `treg` (`mcp_env.sh treg` + `mcp-remote https://treg.to/mcp/`), skill `ceo-vault/treg` | `TREG_HERMES_TOKEN` in `_system/.env` (dal 03/12: chiave API del team `lemonsintheroom`, la stessa di Claude Code) | |
-| Claude Code (megamac e Filip) | MCP `treg` (`~/.claude.json`) e CLI `treg`; skill `treg`, `web-access` | chiave API `treg_…` del team `lemonsintheroom` (`TREG_HERMES_TOKEN`) ovunque: header MCP in `~/.claude.json` (megamac dal 03/12, Filip dal 10/12) e CLI `treg` (megamac e Filip dal 10/12, `treg login --token`) | nessuno |
+| Job su Filip (brief, ricerca-temi, radar) e guardiano `salute` | HTTP, `fonti.treg()` in `tools/fonti.py`; CLI `treg balance` | dal 03/12 solo `TREG_HERMES_TOKEN` (conto nuovo) | |
+| Hermes (Telegram, Mattermost) | MCP `treg` (`mcp_env.sh treg` + `mcp-remote https://treg.to/mcp/`), skill `ricerca-treg` | `TREG_HERMES_TOKEN` in `_system/.env` (dal 03/12: chiave API del team `lemonsintheroom`, la stessa di Claude Code) | |
+| Claude Code (megamac e Filip) | MCP `treg` (`~/.claude.json`) e CLI `treg`; skill `ricerca-treg` | chiave API `treg_…` del team `lemonsintheroom` (`TREG_HERMES_TOKEN`) ovunque: header MCP in `~/.claude.json` (megamac dal 03/12, Filip dal 10/12) e CLI `treg` (megamac e Filip dal 10/12, `treg login --token`) | nessuno |
 
 - Il tetto è sul numero di chiamate, non sui dollari: 300 ricerche Exa sono al massimo circa $2 al giorno. È la protezione che mancava con Exa (la campagna ne ha fatte circa 7.100 in 6 notti).
 - Ogni chiamata e il suo costo stanno sul conto treg per token: `treg calls`, `treg audit`, dashboard Activity. Non serve un registro nostro.
@@ -102,7 +102,7 @@ Il catalogo ha 113 piattaforme (`treg catalog` le elenca, `treg catalog <piattaf
 | Pubblicità Meta di un competitor | `meta-ad-library.meta-ads.library.search` | gratis | |
 | Pubblicità Google | `google.ads.transparency` | centesimi | |
 | App dei competitor e recensioni | piattaforme `app-store`, `google-play` | centesimi | |
-| Social listening (X, Reddit, YouTube) | `catalog_search "x search posts"`, `"reddit subreddit posts"`, `"youtube search videos"` | centesimi | skill `web-access` |
+| Social listening (X, Reddit, YouTube) | `catalog_search "x search posts"`, `"reddit subreddit posts"`, `"youtube search videos"` | centesimi | skill `ricerca-treg` |
 | Parole chiave e volumi | `treg.google.keywords.volume`, `treg.google.keywords.trends` | $0,0012–0,0018 | |
 | Immagini, video, voce, musica | `image-gen`, `video-gen`, `voice-gen`, `music-gen`; skill `make-ugc` | da centesimi a dollari | costo previsto ad Ale prima |
 
@@ -128,12 +128,3 @@ Il catalogo ha 113 piattaforme (`treg catalog` le elenca, `treg catalog <piattaf
 - **Le nostre chiavi su treg** (`treg connections connect --provider <x>` oppure `treg scan` → `treg upload --select`): Hunter, Tavily, Firecrawl, Apify. Così le chiamate a quei fornitori usano le nostre chiavi e non pagano treg. Le chiavi però finiscono sui server di treg (cifrate, sola scrittura): serve l'ok di Ale.
 - **Token di Ale da ruotare** (aperto dal 28/10; il 28/10 un pezzo è comparso in chiaro in un log di sessione): nuovo `treg login`, poi aggiornare l'header `Authorization` dell'MCP treg in `~/.claude.json` su megamac e Filip.
 - Skill treg già installate sul megamac: `lead-signals` (segnali d'acquisto), `recruit` (candidati da un annuncio), `make-ugc` (video UGC). Si usano su richiesta.
-
-## Changelog
-
-> Voci fino al 10/12/2026: `_system/_archive/changelog/current_TREG_changelog_fino_al_2026-12-10.md`.
-
-- **2026-12-18 08:47** — Prova del giro Company API su HypnoVR ($0,27 in 10 chiamate): §2 aggiornata con gli esiti (scheda con round `getleadsio.companies.enrich` ✓, `fundable` non conviene su una sola azienda, competitor SEO `serpstat` ✓). Senza riga perché di poco valore per noi: tecnologie del sito `predictleads.companies.technology_detections` ($0,04, solo plugin del sito), pubblicità LinkedIn `harvestapi.linkedin.ads.search` (vuoto, $0,0008 addebitati lo stesso), decisore `anymailfinder.people.decision_makers` ($0,04, CEO giusto con email valida: più caro di `blitzapi`), lavori `treg.companies.jobs` (vuoto, gratis), Trustpilot (nessuna pagina, gratis).
-- **2026-12-18 08:45** — Letta la pagina di lancio Company API (treg.to/company-api): nessuno strumento da sostituire, due righe nuove «da provare» in §2 (`fundable.deals.search` per i round per settore e investitore, bacheche lavoro gratis Ashby/Greenhouse/Lever). `TREG_CATALOGO.md` rigenerato (era del 28/10): 121 piattaforme, 1.303 funzioni.
-- **2026-12-11 23:32** — Riga nuova in §2 per le gare: fonti ufficiali ANAC e TED con `kc_gare.py`, gratis; Tendios (rivenditore, pagina pubblica senza vincitore) solo come spia.
-- **2026-12-11 19:47** — Radar dei commenti LinkedIn (`MARKETING/LINKEDIN/RADAR/README.md`, script `tools/radar_commenti.py`): tre righe nuove in §2 (post, commenti e ricerca per nome con HarvestAPI, tutte a $0,001 vere). Spesa del primo giorno circa $0,26. Dalla CLI i parametri di un GET vanno uno per `--query chiave=valore`, non in JSON.

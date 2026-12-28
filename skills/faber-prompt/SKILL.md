@@ -1,11 +1,11 @@
 ---
 name: faber-prompt
-description: Transform a rough/messy request into an optimized prompt for Claude Fable 5 (aka "Faber", "Faber 5", "Fable 5" — Anthropic's top model), following Anthropic's official prompting guidance for that specific model. Use this whenever Alessandro asks to write, craft, or optimize a prompt for Faber/Fable/Fable 5, e.g. "fammi un prompt per faber", "prompt perfetto per faber", "scrivimi le istruzioni per fable 5 su...", "ottimizza questo prompt per faber", "come lo chiedo a faber per...". Also trigger when he pastes a task/idea and says he wants to hand it to Faber/Fable 5 or "il modello top" for long-running, agentic, or high-stakes work (fundraising docs, MDR/regulatory, code migrations, research). Do NOT use for prompts aimed at other models (Opus, Sonnet, GPT) or for general prompt-engineering questions unrelated to Fable 5.
+description: Turn a rough or messy request into a ready prompt for Claude Fable 5.2 ("Faber", "Faber 5", "Fable", "il modello top"), following Anthropic's official guidance for that model. Use whenever Alessandro asks to write, craft or optimize a prompt for Faber/Fable, e.g. "fammi un prompt per faber", "prompt perfetto per faber", "scrivimi le istruzioni per fable su...", "ottimizza questo prompt per faber", "come lo chiedo a faber per...", or pastes a task he wants to hand to the top model for long, agentic or high-stakes work (fundraising docs, MDR/regulatory, code migrations, research). NOT for prompts aimed at other models (Opus, Sonnet, GPT) or for general prompt-engineering questions.
 ---
 
-# Faber (Claude Fable 5) prompt builder
+# Faber (Claude Fable 5.2) prompt builder
 
-Fable 5 is a different instrument than older Claude models: long-horizon, strong instruction-following, handles ambiguity well. It is **punished by over-scaffolding** — old-model habits (checklists, enumerated behaviour lists, pre-chewed step breakdowns, "think step by step", persona padding, ALL-CAPS MUST spam) degrade its output rather than improving it. Source: Anthropic official docs (`platform.claude.com/.../prompting-claude-fable-5`).
+Fable 5 is a different instrument than older Claude models: long-horizon, strong instruction-following, handles ambiguity well. It is **punished by over-scaffolding** — old-model habits (checklists, enumerated behaviour lists, pre-chewed step breakdowns, "think step by step", persona padding, ALL-CAPS MUST spam) degrade its output rather than improving it. Source: Anthropic's prompting guides for Fable 5, 5.1 and 5.2. "Fable 5" below means the current one, Fable 5.2 (`claude-fable-5-2`).
 
 Your job when this skill fires: turn Alessandro's rough ask into a prompt string **he will paste into a separate Fable 5 session**. You are not doing the task — you are writing the brief for the model that will.
 
@@ -38,11 +38,13 @@ Context lets the model connect the task to what matters and fill gaps correctly,
 
 **2. Concrete definition of done / output spec.** Format, length, audience, and what a finished result contains. Ban vague qualifiers ("detailed", "comprehensive", "good") — replace with a concrete criterion ("under 400 words", "one paragraph no bullets", "a single navigable folder tree with no duplicates").
 
-**3. Effort level** — one line after the block, not filler inside the prompt:
-- `high` — default, most real work
-- `xhigh` — hardest / highest-stakes (investor materials, regulatory submissions, irreversible decisions)
-- `medium` / `low` — quick drafts, routine/high-volume, first-pass exploration
-Never write "think really hard" in the prompt text — that's what the effort parameter is for.
+**3. Effort level**, one line after the block, not filler inside the prompt:
+- `high`: the starting point. Hard work, research, long unattended runs. Most of the capability gain arrives here
+- `xhigh`: only the hardest long tasks, or work that can't be undone (investor materials, regulatory submissions). Small gain, many more tokens
+- `medium`: everyday knowledge work, interactive coding, chat
+- `low`: quick, well-specified, high-volume work
+
+Effort changes how much the model thinks, not how long the answer is: ask for the length in the prompt. Never write "think really hard", nor "answer without deliberating": from `medium` up the second one does nothing.
 
 ## Tested constraints — reach for these only against a real risk, and at most one or two
 
@@ -57,6 +59,8 @@ These are Anthropic-tested snippets, quoted verbatim. **Paste them exactly, don'
 | Long autonomous run — Fable reports back later, no live supervision | *Before reporting progress, audit each claim against a tool result from this session. Only report work you can point to evidence for; if something is not yet verified, say so explicitly. Report outcomes faithfully: if tests fail, say so with the output; if a step was skipped, say that; when something is done and verified, state it plainly without hedging.* |
 | Task could tempt an unrequested action (draft an email, touch prod, delete/restart, defensive backups) | *When the user is describing a problem, asking a question, or thinking out loud rather than requesting a change, the deliverable is your assessment. Report your findings and stop. Don't apply a fix until they ask for one. Before running a command that changes system state (restarts, deletes, config edits), check that the evidence actually supports that specific action. A signal that pattern-matches to a known failure may have a different cause.* |
 | Fully autonomous pipeline — user is NOT watching and can't answer mid-task | *You are operating autonomously. The user is not watching in real time and cannot answer questions mid-task, so asking "Want me to…?" or "Shall I…?" will block the work. For reversible actions that follow from the original request, proceed without asking. Offering follow-ups after the task is done is fine; asking permission after already discussing with the user before doing the work is not. Before ending your turn, check your last paragraph. If it is a plan, an analysis, a question, a list of next steps, or a promise about work you have not done ("I'll…", "let me know when…"), do that work now with tool calls. End your turn only when the task is complete or you are blocked on input only the user can provide.* |
+| Long multistep task at `low` or `medium`: it may stop early with a list of what remains | *Please avoid stopping while you still owe work the user asked for. Be persistent and do not stop unless needed. While status notes are welcome, as is clarifying with the user on open decisions, carry on with work that does not depend on the user's answer without unnecessary stops. If you notice yourself inviting the user to redirect you or offering to wait, instead proceed on the next part of the task. You may meet ordinary obstacles like errors, timeouts, locked files, empty results or failing tools. Diagnose them first, and when they are not real blockers, work through them with the access you have (wait and retry, fix the request, use another tool or source) rather than stopping unnecessarily. If someone clearly decided something is a hard blocker, such as a file marked not to be touched, access that was intentionally withheld, or a safety guardrail, leave it alone, say plainly what you found, and look for another safe way to finish the task. Stopping before the task is complete is very rarely merited - as in when the task can't move forward without user input, or where the blocker is deliberate and should not be worked past. This does not override the need for confirmation on risky or destructive actions.* |
+| Code that is ours and should get simpler, not just bigger | *You are the owner and long-term maintainer of this codebase, and its design is up to you.* (Leave it out when changes must stay minimal: it also changes things nobody asked for) |
 | Long build where Fable should verify its own work as it goes | *Establish a method for checking your own work at an interval of [X] as you build. Run this every [X interval], verifying your work with subagents against the specification.* |
 | Genuinely parallelizable work (research, multi-file audit, independent sub-questions) | *Delegate independent subtasks to subagents and keep working while they run. Intervene if a subagent goes off track or is missing relevant context.* |
 | Long agentic run ending in a summary for Alessandro, who didn't see the intermediate work | *Your final message is their first look at any of it. Write it as a re-grounding, not a continuation of your working thread: the outcome first, then the one or two things you need from them, each explained as if new. Drop the working shorthand. Write complete sentences. Spell out terms. Don't use arrow chains, hyphen-stacked compounds, or labels you made up earlier.* |
@@ -91,6 +95,10 @@ Fatto = un albero cartelle unico e navigabile senza duplicati; i 5 conflitti ris
 `Effort: xhigh — irreversibile e ad alto rischio (round + MDR).`
 
 Note what the good version does: goal + reason + definition of done, one genuine ordering dependency stated in a single clause, and "scope it, ask questions, then execute" instead of a written-out breakdown. Zero tested-snippet constraints — none were needed.
+
+## Approvals: name the exact action
+
+Fable 5.2 applies approval rules as written. "Ask before contacting people" makes it hold back routine work too. Write which actions need a yes and which don't: "drafts are fine; ask me before anything is sent". If Alessandro has already approved something, the prompt says what, by name.
 
 ## Hard "never"
 

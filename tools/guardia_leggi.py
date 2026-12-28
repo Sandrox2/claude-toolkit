@@ -13,6 +13,11 @@ Cosa fa (decisione `deny` = non parte, `ask` = chiede conferma ad Ale):
   notion      ask   ogni scrittura su Notion (MCP o curl), con scritto se il bersaglio è in allowlist
   chat        ask   toccare dati o app di WhatsApp e Telegram
   calendario  ask   cancellare un evento (`gcal.py cancella`)
+  finestre    deny  (dal 22/12) aprire una finestra nuova di Safari o Terminale quando ce n'è già una,
+                    o riaprire una pagina che è già in una scheda. Ale lo ha ripetuto quattro volte.
+                    Vede solo i comandi del terminale, non i gesti di Mani.
+  github      deny  (dal 22/12) `gh pr merge`: GitHub firma l'unione con la mail personale di Ale, e 13 commit
+                    pubblici sono usciti così. `git push --no-verify`: ask.
 
 Limiti, detti chiari: guarda la forma del comando, non il suo effetto. Uno script
 Python che legge il `.env` e lo stampa passa. È una rete per gli errori comuni,
@@ -29,6 +34,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 from datetime import datetime
 
@@ -52,6 +58,13 @@ MSG_POSTA = (
     "LEGGE posta: mai inviare, solo bozze. Usa draft_write.py o draft_reply.py "
     "(skill email-drafts-lemons): Ale invia da Spark."
 )
+MSG_GITHUB = (
+    "REGOLA github: niente unioni fatte da GitHub, le firma con la mail personale di Ale. Si unisce in locale: "
+    "git merge --no-ff RAMO, poi git push (la PR si chiude da sola). La regola si toglie quando Ale accende "
+    "«Keep my email addresses private» nel suo account."
+)
+UNIONE = re.compile(r"(?:^|\s)pr\s+(?:(?:-R|--repo)[ =]\S+\s+)*merge(?:\s|$)|pulls/\d+/merge\b")
+DOCUMENTO = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\b", re.S)      # il testo passato a un comando con <<
 MSG_PUBBLICARE = (
     "LEGGE: mai pubblicare né inviare sui social. Prepara il testo come bozza, pubblica Ale."
 )
@@ -299,6 +312,99 @@ def va_su_file(stadi):
     return False
 
 
+# ================================================================ finestre
+
+MSG_FINESTRE = (
+    "REGOLA finestre (Ale, detta quattro volte): c'è già una finestra di %s aperta, si usa una scheda lì dentro. %s"
+)
+COME_SAFARI = "Safari: tell application \"Safari\" to tell front window to set current tab to (make new tab with properties {URL:\"...\"})."
+COME_TERMINALE = ("Una sessione di Claude nuova: python3 ~/Documents/deus-ex-machina/src/voice/scheda.py \"Nome breve\" <<'FINE' … FINE, che la mette in una scheda. "
+                  "Altro: do script \"...\" in front window solo se è libera.")
+
+
+def osa(script):
+    try:
+        r = subprocess.run(["/usr/bin/osascript", "-e", script], capture_output=True, text=True, timeout=3)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def ha_finestra(app):
+    """True se l'app è accesa e ha almeno una finestra vera, anche ridotta nel Dock. Non accende mai l'app
+    (niente pgrep: non vede il Terminale da cui parte questa sessione)."""
+    n = osa('if application "%s" is running then\ntell application "%s" to return (count of (windows whose visible is true)) '
+            '+ (count of (windows whose miniaturized is true))\nend if\nreturn 0' % (app, app))
+    return n.isdigit() and int(n) > 0
+
+
+def schede_safari():
+    """[(finestra, scheda, url)] delle schede aperte."""
+    if not ha_finestra("Safari"):
+        return []
+    testo = osa('set o to ""\ntell application "Safari"\nrepeat with w from 1 to count of windows\ntry\n'
+                'repeat with t from 1 to count of tabs of window w\n'
+                'set o to o & w & " " & t & " " & (URL of tab t of window w) & linefeed\n'
+                'end repeat\nend try\nend repeat\nend tell\nreturn o')
+    return [tuple(r.split(" ", 2)) for r in testo.splitlines() if r.count(" ") >= 2]
+
+
+def url_uguale(a, b):
+    def n(u):
+        return re.sub(r"^https?://(www\.)?", "", u.split("#")[0]).rstrip("/")
+    # con un'ancora diversa la pagina è la stessa ma il punto no: conta solo se l'ancora manca o coincide
+    ancora = b.partition("#")[2]
+    return n(a) == n(b) and (not ancora or ancora == a.partition("#")[2])
+
+
+def finestre(nome, resto, stadio):
+    """Motivo del blocco, oppure None."""
+    if nome == "open":
+        app = ""
+        for j, t in enumerate(resto):
+            if re.match(r"^-[a-zA-Z]*a$", t) and j + 1 < len(resto):
+                app = resto[j + 1]
+        nuova = any(re.match(r"^-[a-zA-Z]*n[a-zA-Z]*$", t) for t in resto)
+        for a in ("Safari", "Terminal"):
+            if nuova and app.lower().startswith(a.lower()) and ha_finestra(a):
+                return MSG_FINESTRE % (a, COME_SAFARI if a == "Safari" else COME_TERMINALE)
+        if app and not app.lower().startswith("safari"):
+            return None
+        for u in (t for t in resto if re.match(r"https?://", t)):
+            for w, t, aperta in schede_safari():
+                if url_uguale(aperta, u):
+                    return ("REGOLA finestre: questa pagina è già aperta in Safari (finestra %s, scheda %s). Porta davanti quella: "
+                            "tell application \"Safari\" to set current tab of window %s to tab %s of window %s, poi activate."
+                            % (w, t, w, t, w))
+    if nome == "osascript":
+        if re.search(r"(?i)safari", stadio) and re.search(r"(?i)make\s+new\s+(document|window)", stadio) and ha_finestra("Safari"):
+            return MSG_FINESTRE % ("Safari", COME_SAFARI)
+        if re.search(r"(?i)application\s+\\?\"Terminal\\?\"", stadio) and ha_finestra("Terminal"):
+            for m in re.finditer(r"(?i)\bdo\s+script\b[^\n]*", stadio):
+                if not re.search(r"(?i)\bin\s+(front\s+window|window|selected\s+tab|tab|first\s+window|\w+$)", m.group(0)):
+                    return MSG_FINESTRE % ("Terminale", COME_TERMINALE)
+    return None
+
+
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)\n[ \t]*\2[ \t]*(?=\n|$)", re.S)
+
+
+def finestre_cmd(cmd):
+    """La regola sulle finestre su tutto il comando: il testo di un heredoc conta solo se lo legge osascript."""
+    if not re.search(r"\b(open|osascript)\b", cmd):
+        return None
+    corpi = [m.group(4) for m in HEREDOC.finditer(cmd)]
+    for stadi, _ in spezza(HEREDOC.sub(lambda m: " " + m.group(3), cmd)):
+        for stadio in stadi:
+            nome, resto = lettore(parole(stadio))
+            if nome in ("open", "osascript"):
+                da_heredoc = nome == "osascript" and "-e" not in resto
+                motivo = finestre(nome, resto, stadio + ("\n" + "\n".join(corpi) if da_heredoc else ""))
+                if motivo:
+                    return motivo
+    return None
+
+
 def bash(cmd, cwd, profondita=0):
     """Ritorna (decisione, regola, motivo) oppure None."""
     testo = cmd.strip()
@@ -315,6 +421,14 @@ def bash(cmd, cwd, profondita=0):
         return ("deny", "posta", MSG_POSTA)
     if "smtplib" in cmd and re.search(r"\.send(?:mail|_message)\(", cmd):
         return ("deny", "posta", MSG_POSTA)
+
+    if profondita == 0:
+        try:
+            motivo = finestre_cmd(cmd)
+        except Exception:
+            motivo = None       # un guaio qui non deve spegnere le leggi sotto
+        if motivo:
+            return ("deny", "finestre", motivo)
 
     for stadi, catturata in spezza(cmd):
         for k, stadio in enumerate(stadi):
@@ -351,6 +465,12 @@ def bash(cmd, cwd, profondita=0):
                 return ("ask", "chat", "LEGGE chat: le app WhatsApp e Telegram non si guidano senza richiesta esplicita di Ale. Confermi?")
             if nome == "open" and "-a" in resto and CHAT_APP.search(stadio):
                 return ("ask", "chat", "LEGGE chat: le app WhatsApp e Telegram non si guidano senza richiesta esplicita di Ale. Confermi?")
+
+            # --- github: ciò che esce firmato con la mail di Ale
+            if nome == "gh" and stadio in DOCUMENTO.sub("", cmd) and UNIONE.search(" ".join(resto)):   # nominarla in un testo non è farla
+                return ("deny", "github", MSG_GITHUB)
+            if nome == "git" and "push" in resto and "--no-verify" in resto:
+                return ("ask", "github", "REGOLA github: il controllo dei dati privati prima del push non si scavalca senza Ale. Confermi?")
 
             # --- treg da riga di comando
             if nome == "treg" and "call" in resto:

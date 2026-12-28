@@ -1,28 +1,28 @@
 ---
 name: drive-lemons
-description: Lavorare su file di Google Drive di Lemons (Fogli, Documenti, Presentazioni, e .xlsx/.docx caricati su Drive) con gli strumenti giusti, su megamac in Claude Code. Usare SEMPRE quando Ale incolla un link docs.google.com / drive.google.com, nomina un foglio, un file o una cartella su Drive, chiede di leggere, compilare, aggiornare, controllare, convertire, cercare un file su Drive, o di riempire righe/celle/campi di un foglio (indennità, trasferte, budget, piani, tabelle). Trigger anche impliciti, es. "guarda questo foglio", "compila ottobre", "metti gli attributi", "aggiorna il file su drive", "cerca su drive", "fai un foglio google". NON per Excel/Word locali sul Mac senza Drive (lì skill xlsx/docx).
+description: Lavorare su file di Google Drive di Lemons (Fogli, Documenti, Presentazioni, e .xlsx/.docx caricati su Drive) con gli strumenti giusti. Usare SEMPRE quando Ale incolla un link docs.google.com / drive.google.com, nomina un foglio, un file o una cartella su Drive, chiede di leggere, compilare, aggiornare, controllare, convertire, cercare un file su Drive, o di riempire righe/celle/campi di un foglio (indennità, trasferte, budget, piani, tabelle). Trigger anche impliciti, es. "guarda questo foglio", "compila ottobre", "metti gli attributi", "aggiorna il file su drive", "cerca su drive", "fai un foglio google". NON per Excel/Word locali sul Mac senza Drive (lì skill xlsx/docx).
 allowed-tools:
   - Bash
   - Read
 ---
 
-# drive-lemons: Drive, Fogli e Documenti (megamac)
+# drive-lemons: Drive, Fogli e Documenti
 
 ## Regola zero: mai scarica-modifica-ricarica un file intero mentre Ale ci lavora
 
-Caso reale (09/11/2026, "Indennità Lemons.xlsx"): Claude scaricava l'xlsx, ne riscriveva l'XML a mano e lo ricaricava intero. Ale scriveva nel browser nello stesso momento e il caricamento ha cancellato la sua riga Barcelona. Sono serviti 25 minuti per 3 richieste.
+Ricaricare un file intero cancella ciò che Ale sta scrivendo nel browser in quel momento, ed è lento (Ale, 09/11: persa una riga di "Indennità Lemons.xlsx").
 Si scrive **solo nelle celle che servono**, sul file Google vero.
 
 ## Strumenti (tutti con l'account info@lemonsintheroom.com, proprietario dei file Lemons)
 
-| Strumento | Per cosa | Stato |
-|---|---|---|
-| `gdrive` (CLI) | info file, cerca, versioni, commenti, converti, carica protetto, scarica | testato 09/11 |
-| `gsuite` (CLI) | **celle di Fogli Google e testo di Documenti Google**: leggi, formule, scrivi, aggiungi, schede | testato 09/11 |
-| connettore Google Drive (`mcp__claude_ai_Google_Drive__*`) | cercare, **leggere un .xlsx/.docx/PDF senza scaricarlo** (`read_file_content` dà anche i valori calcolati), metadati, risposte ai commenti | collegato 09/11 |
-| connettori Google Sheets / Docs (`mcp__claude_ai_Google_Sheets__*`, `…Docs__*`) | formattazione, grafici, struttura della griglia, suggerimenti nei Doc | facoltativi: se compare solo `authenticate`, Ale fa `/mcp` |
+| Strumento | Per cosa |
+|---|---|
+| `gdrive` (CLI) | info file, cerca, versioni, commenti, converti, carica protetto, scarica |
+| `gsuite` (CLI) | **celle di Fogli Google e testo di Documenti Google**: leggi, formule, scrivi, aggiungi, schede |
+| connettore Google Drive (`mcp__claude_ai_Google_Drive__*`) | cercare, **leggere un .xlsx/.docx/PDF senza scaricarlo** (`read_file_content` dà anche i valori calcolati), metadati, risposte ai commenti |
+| connettori Google Sheets / Docs (`mcp__claude_ai_Google_Sheets__*`, `…Docs__*`) | formattazione, grafici, struttura della griglia, suggerimenti nei Doc (facoltativi: se compare solo `authenticate`, Ale fa `/mcp`) |
 
-Se servono i connettori Sheets/Docs (oggi spenti, vedi `current/STRUMENTI.md`): se è disponibile, caricare prima la skill `google-workspace` e leggere `references/sheets.md` o `docs.md` (maschere di campo, `sheetId`, posizioni UTF-16).
+Se servono i connettori Sheets/Docs (spenti, vedi `current/STRUMENTI.md`): se è disponibile, caricare prima la skill `google-workspace` e leggere `references/sheets.md` o `docs.md` (maschere di campo, `sheetId`, posizioni UTF-16).
 I comandi `gdrive` e `gsuite` stanno in `~/.local/bin` e puntano a `~/ceo-vault/_system/tools/gdrive_cli.py` e `gsuite_cli.py`, con il venv `~/.ale/venvs/gdrive` e il token `~/.config/mcp-gdrive/token.json` (scope drive + spreadsheets + documents).
 
 ## 1. Primo passo: che file è (5 secondi)
@@ -30,9 +30,9 @@ I comandi `gdrive` e `gsuite` stanno in `~/.local/bin` e puntano a `~/ceo-vault/
 ```bash
 gdrive info <FILE_ID>      # l'ID sta nel link: /d/<ID>/
 ```
-- `nativo_google: true` → Foglio o Doc Google: §2.
-- `.xlsx`/`.docx` (link con `rtpof=true`) → §3.
-- Ricerca per nome: `gdrive list --query "Indennit"`, oppure il connettore Drive `search_files` con `title contains '…'` (non `name`).
+1. `nativo_google: true` → Foglio o Doc Google: §2.
+2. `.xlsx`/`.docx` (link con `rtpof=true`) → §3.
+3. Ricerca per nome: `gdrive list --query "Indennit"`, oppure il connettore Drive `search_files` con `title contains '…'` (non `name`).
 
 ## 2. Foglio Google: come si lavora
 
@@ -66,10 +66,10 @@ Riempire righe di un foglio è lavoro di routine: niente riga nel diario. Il dia
 Nessuna API li modifica cella per cella. Per **leggerli** basta il connettore Drive `read_file_content`. Per **modificarli**, in quest'ordine:
 1. **Proporre la conversione** (una volta, con l'ok di Ale): `gdrive convert <ID>` crea il Foglio o Doc Google nella stessa cartella e stampa il link nuovo. L'originale resta: con l'ok di Ale si sposta in un archivio, **mai cestinato**. Il link cambia: dire ad Ale a chi va mandato quello nuovo (per le indennità: Fulvio Andreozzi e Martello). Da lì in poi si lavora con §2.
 2. Se il file deve restare `.xlsx` (commercialista, consulente esterno):
-   - Ale **chiude la scheda del file nel browser**;
-   - `gdrive download <ID> --out <scratchpad>/f.xlsx`, poi `gdrive info <ID>` per l'md5;
-   - modifica con openpyxl (skill `xlsx`), mai con regex sull'XML;
-   - `gdrive replace <ID> <file> --if-md5 <md5>`: carica solo se il file su Drive è ancora quello letto, e fissa la versione precedente. Se esce `STOP`, riscaricare e rifare la modifica.
+   1. Ale **chiude la scheda del file nel browser**;
+   2. `gdrive download <ID> --out <scratchpad>/f.xlsx`, poi `gdrive info <ID>` per l'md5;
+   3. modifica con openpyxl (skill `xlsx`), mai con regex sull'XML;
+   4. `gdrive replace <ID> <file> --if-md5 <md5>`: carica solo se il file su Drive è ancora quello letto, e fissa la versione precedente. Se esce `STOP`, riscaricare e rifare la modifica.
 
 ## 4. Altri comandi `gdrive`
 
@@ -80,19 +80,20 @@ gdrive download <ID> --out <path> [--export-mime ...]   # i file Google si espor
 gdrive upload <file> [--folder <ID>] [--convert sheet|doc|slides]
 gdrive mkdir <nome> [--parent <ID>]
 ```
-`gdrive rm` cancella per sempre: solo su richiesta esplicita di Ale. Per i file di prova creati da Claude si usa una cartella `_TEST …` e si cancella alla fine dicendolo.
+`gdrive rm` mette nel cestino di Drive (30 giorni per recuperarlo): solo su richiesta esplicita di Ale. Per i file di prova creati da Claude si usa una cartella `_TEST …` e si cancella alla fine dicendolo.
 
 ## 5. Regole Lemons sui fogli
 
 Se il documento o il foglio presenta Lemons (descrizione, testo per un bando, one-pager), cosa dire lo decidono la sezione «Come si presenta Lemons» in `~/ceo-vault/LEMONS.md` e `~/ceo-vault/LEMONS_NARRATIVA.md`.
 
-- **Solo i dati che dà Ale.** Non dedurre date, persone o tipi da posta, calendario, Notion o ricevute, a meno che Ale lo chieda. Se manca un dato, chiedere in una riga, oppure lasciare la cella vuota e segnalarla.
-- **Non correggere quello che ha scritto Ale.** Se un dato sembra sbagliato (es. Lecce 12/09 nel foglio di ottobre), lasciarlo e segnalarlo nella risposta.
-- **Non toccare i mesi o le schede passate**, salvo richiesta. Gli errori trovati nel passato si elencano, non si correggono.
-- **Fogli finanziari** (Financial Plan 3.0 `1A4oeY9h…`, PIANO FINANZIARIO LEMONS, modelli in `FINANCE/`): sola lettura; si toccano solo singole celle con l'ok di Ale, mai ricostruire (memoria `feedback_fogli_finanza`).
-- Numeri commerciali in un foglio di lavoro solo da `_LIVE_metrics.json`, mai scritti a mano; in un documento che presenta Lemons valgono i numeri di casa di `LEMONS.md` (punto 7).
-- Mai cestinare o cancellare file senza richiesta. Mai creare un doppione per evitare una modifica.
-- Lavoro con conseguenze (conversione, nuovo file condiviso, cambio di struttura): una riga nel diario o nel master del tema (regola "se non è scritto non esiste").
+1. **Solo i dati che dà Ale.** Non dedurre date, persone o tipi da posta, calendario, Notion o ricevute, a meno che Ale lo chieda. Se manca un dato, chiedere in una riga, oppure lasciare la cella vuota e segnalarla.
+2. **Non correggere quello che ha scritto Ale.** Se un dato sembra sbagliato (es. Lecce 12/09 nel foglio di ottobre), lasciarlo e segnalarlo nella risposta.
+3. **Non toccare i mesi o le schede passate**, salvo richiesta. Gli errori trovati nel passato si elencano, non si correggono.
+4. **Fogli finanziari** (Financial Plan 3.0 `1A4oeY9h…`, PIANO FINANZIARIO LEMONS, modelli in `FINANCE/`): sola lettura; si toccano solo singole celle con l'ok di Ale, mai ricostruire (memoria `feedback_fogli_finanza`).
+5. Numeri commerciali in un foglio di lavoro solo da `_LIVE_metrics.json`, mai scritti a mano; in un documento che presenta Lemons valgono i numeri di casa di `LEMONS.md` (punto 7).
+6. Mai cestinare o cancellare file senza richiesta. Mai creare un doppione per evitare una modifica.
+7. Lavoro con conseguenze (conversione, nuovo file condiviso, cambio di struttura): una riga nel diario o nel master del tema (regola "se non è scritto non esiste").
+8. **Si condivide per nome.** «Chiunque abbia il link» mai su soldi, contratti, bandi o persone (Ale, 23/12/2026: tolto a 1.331 file). Prima di togliere un link si invita per nome chi ci lavora solo da lì, e si guarda il proprietario: un file di un altro conto, chiuso il link, sparisce anche a info@.
 
 ## 6. Problemi noti
 
@@ -102,7 +103,7 @@ Se il documento o il foglio presenta Lemons (descrizione, testo per un bando, on
 | Una cella di Ale è sparita dopo una scrittura | TSV con cella vuota | usare `--json` con `null` (§2.2); recuperare da Cronologia versioni |
 | `no such file or directory: …python …gdrive_cli.py` | variabile `$G` con spazi in zsh | usare i comandi `gdrive` / `gsuite` |
 | L'API Sheets non apre il file | è un `.xlsx` | §3 |
-| 403 / non trovato | file di un altro account | `gdrive info`: proprietario; chiedere ad Ale di condividerlo con info@ |
+| 403 / non trovato | file di un altro account (due modelli di ottobre nel Drive personale di Ale: `FINANCE/01_MODELLI_FINANZIARI.md`) | `gdrive info`: proprietario; chiedere ad Ale di condividerlo con info@ |
 | `invalid_grant` dal token | refresh token scaduto o revocato | dirlo ad Ale; il token sta in `~/.config/mcp-gdrive/token.json` |
 | Solo `…__authenticate` nei connettori | connettore non collegato | Ale: `/mcp`, autorizzare con info@; intanto usare `gsuite` |
 | `Unsupported query field: name` | ricerca del connettore Drive | `title contains '…'` |

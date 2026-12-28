@@ -111,9 +111,10 @@ def cmd_mkdir(args):
 
 
 def cmd_rm(args):
+    """Nel cestino di Drive: ci resta 30 giorni e si recupera. Per sempre si cancella solo a mano, da Drive."""
     svc = drive_service()
-    svc.files().delete(fileId=args.file_id, supportsAllDrives=True).execute()
-    print("deleted", args.file_id)
+    f = svc.files().update(fileId=args.file_id, body={"trashed": True}, supportsAllDrives=True, fields="id, name, trashed").execute()
+    print("nel cestino di Drive" if f.get("trashed") else "NON cestinato", f["name"], f["id"])
 
 
 def cmd_info(args):

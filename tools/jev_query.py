@@ -62,7 +62,7 @@ TEMPLATES = {
     "email_triage": {
         "reply_needed": {
             "type": "noul",
-            "instructions": "Questa mail richiede una risposta da parte di Alessandro (non è una newsletter, notifica automatica, o FYI che non aspetta risposta)?",
+            "instructions": "Questa mail richiede una risposta da parte di Ale, cioè Alessandro Napoli (non è una newsletter, notifica automatica, o FYI che non aspetta risposta)?",
         },
         "urgency": {
             "type": "score",
@@ -76,7 +76,7 @@ TEMPLATES = {
         },
         "category": {
             "type": "choice",
-            "instructions": "Qual è la categoria principale di questa mail per Alessandro (CEO di Lemons in the Room, terapia digitale immersiva per ospedali)?",
+            "instructions": "Qual è la categoria principale di questa mail per Ale (Alessandro Napoli, CEO di Lemons in the Room, terapia digitale immersiva per ospedali)?",
             "criteria": {
                 "investor_fundraising": "investitore, SAFE, term sheet, round, due diligence",
                 "hospital_client": "ospedale/struttura cliente o prospect, LEMO/LEMO Park (ex LEMO Junior)",

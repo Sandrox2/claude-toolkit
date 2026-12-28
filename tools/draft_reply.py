@@ -4,6 +4,11 @@ draft_reply.py — Create a draft reply using multipart/alternative MIME.
 
 Usage: draft_reply.py <envelope_id> <body> [--account personale|info|pec] [--all] [--cc addr] [--folder NAME]
 
+       draft_reply.py <envelope_id> --inoltra --a "Nome <indirizzo>" [--cc addr] [--account CASELLA] [--folder NAME] [--da CASELLA]
+
+--inoltra (Ale, 23/12/2026: «inoltra» è la mail com'è arrivata): bozza con la mail originale e tutti i suoi allegati, senza una parola
+né una firma nostra. Di una PEC si inoltra il messaggio vero, non la busta. --da: la casella da cui parte (di norma la stessa; per una PEC, info).
+
 Fetches original headers, builds a multipart/alternative reply (text/plain + text/html)
 with proper In-Reply-To / References chain + quoted attribution, and saves via
 `himalaya message save`. HTML part preserves paragraph spacing in Spark/Aruba
@@ -30,7 +35,7 @@ from firma_mail import TESTO as SIGNATURES, separa as separa_firma
 def _already_signed(body: str) -> bool:
     """True se il corpo si chiude gia con la firma di Ale.
 
-    Serve perche octopus propone corpi che l'LLM firma da solo ("A presto,\nAlessandro",
+    Serve perche un modello propone corpi che l'LLM firma da solo ("A presto,\nAlessandro",
     "Un cordiale saluto,\n\nAlessandro Napoli"): appendere la firma sopra a quella
     produce una bozza con DUE firme. Guardiamo solo la CODA (ultimi 220 char): una
     citazione del nome a meta testo non e' una firma.
@@ -146,7 +151,91 @@ def body_to_html_with_quote(reply_body: str, attribution: str, orig_body: str) -
         "</body></html>"
     )
 
+def _originale(account: str, folder: str, eid: str):
+    """La mail intera com'è arrivata. Se non è ancora in locale si scarica una volta."""
+    import email
+    from email import policy
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from findmail import _file_locale
+    percorso = _file_locale(account, folder, eid)
+    if not percorso:
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findmail.py"), "--aggiorna"],
+                       capture_output=True, timeout=180)
+        percorso = _file_locale(account, folder, eid)
+    if not percorso:
+        print(f"ERROR: la mail {eid} non è in {account}/{folder}", file=sys.stderr)
+        sys.exit(1)
+    with open(percorso, "rb") as f:
+        m = email.message_from_binary_file(f, policy=policy.default)
+    for p in m.walk():          # PEC: dentro la busta c'è il messaggio vero
+        if p.get_content_type() == "message/rfc822" and (p.get_filename() or "").lower() == "postacert.eml":
+            return p.get_payload(0)
+    return m
+
+
+def messaggio_inoltrato(orig, da: str, a: str, cc: str = "") -> EmailMessage:
+    """Solo la mail originale: intestazione del messaggio inoltrato, testo, immagini e allegati. Niente di nostro."""
+    campo = lambda n: " ".join(str(orig.get(n) or "").split())
+    righe = [(it, campo(en)) for it, en in (("Da", "From"), ("Data", "Date"), ("Oggetto", "Subject"), ("A", "To"), ("Cc", "Cc")) if campo(en)]
+    testa = "---------- Messaggio inoltrato ----------"
+    piano, ricco = orig.get_body(preferencelist=("plain",)), orig.get_body(preferencelist=("html",))
+    from findmail import _testo_da_html
+    h = ricco.get_content() if ricco else ""
+    t = piano.get_content() if piano else _testo_da_html(h)
+    msg = EmailMessage()
+    msg["From"], msg["To"] = da, a
+    if cc:
+        msg["Cc"] = cc
+    oggetto = campo("Subject") or "(senza oggetto)"
+    msg["Subject"] = oggetto if re.match(r"^\s*(fwd?|i)\s*:", oggetto, re.I) else f"Fwd: {oggetto}"
+    msg["Date"], msg["Message-ID"] = formatdate(localtime=True), make_msgid(domain="lemonsintheroom.com")
+    if campo("Message-ID"):
+        msg["References"] = (campo("References") + " " + campo("Message-ID")).strip()
+    msg.set_content(testa + "\n" + "\n".join(f"{n}: {v}" for n, v in righe) + "\n\n" + t, charset="utf-8", cte="quoted-printable")
+    sopra = "<div>" + testa + "<br>" + "<br>".join(f"<b>{n}:</b> {html.escape(v)}" for n, v in righe) + "</div><br>"
+    h = h or "<div>" + html.escape(t).replace("\n", "<br>") + "</div>"
+    m = re.search(r"<body[^>]*>", h, re.I)
+    msg.add_alternative(h[:m.end()] + sopra + h[m.end():] if m else sopra + h, subtype="html", charset="utf-8", cte="quoted-printable")
+    parte_html, corpi = msg.get_payload()[1], {id(p) for p in (piano, ricco) if p is not None}
+    dentro = set()             # le parti di un messaggio allegato viaggiano con lui, non da sole
+    for p in orig.walk():
+        if id(p) in dentro or id(p) in corpi or (p.is_multipart() and p.get_content_type() != "message/rfc822"):
+            continue
+        if p.get_content_type() == "message/rfc822":
+            dentro |= {id(x) for x in p.walk()}
+            msg.add_attachment(p.get_payload(0), filename=p.get_filename() or "messaggio.eml")
+            continue
+        cid, nome, dati = str(p.get("Content-ID") or "").strip(), p.get_filename(), p.get_payload(decode=True) or b""
+        tipo, sotto = p.get_content_type().split("/", 1)
+        if cid and cid.strip("<>") in h:
+            parte_html.add_related(dati, maintype=tipo, subtype=sotto, cid=cid, **({"filename": nome} if nome else {}))
+        elif nome or p.get_content_disposition() == "attachment":
+            msg.add_attachment(dati, maintype=tipo, subtype=sotto, filename=nome or "allegato")
+    return msg
+
+
+def inoltra(argomenti: list) -> None:
+    import argparse
+    ap = argparse.ArgumentParser(prog="draft_reply.py <id> --inoltra")
+    ap.add_argument("eid"); ap.add_argument("--inoltra", action="store_true"); ap.add_argument("--a", required=True)
+    ap.add_argument("--cc", default=""); ap.add_argument("--account", default="personale", choices=list(ACCOUNTS))
+    ap.add_argument("--folder", default="INBOX"); ap.add_argument("--da", choices=list(ACCOUNTS)); ap.add_argument("--prova", action="store_true")
+    x = ap.parse_args(argomenti)
+    da = x.da or ("info" if x.account == "pec" else x.account)
+    msg = messaggio_inoltrato(_originale(x.account, x.folder, x.eid), ACCOUNTS[da], x.a, x.cc)
+    allegati = [p.get_filename() for p in msg.iter_attachments()]
+    if not x.prova:
+        r = subprocess.run(["himalaya", "message", "save", "-a", da, "-f", DRAFTS.get(da, "INBOX.Drafts")],
+                           input=msg.as_bytes(), capture_output=True, timeout=120)
+        if r.returncode:
+            print("ERROR saving draft: " + r.stderr.decode(errors="replace")[:400], file=sys.stderr)
+            sys.exit(1)
+    print(f"{'PROVA, non salvata' if x.prova else 'OK: bozza di inoltro salvata'} ({da})\n  To: {x.a}\n  Subject: {msg['Subject']}\n  Allegati: {', '.join(map(str, allegati)) or 'nessuno'}")
+
+
 def main() -> None:
+    if "--inoltra" in sys.argv:
+        return inoltra(sys.argv[1:])
     if len(sys.argv) < 3:
         print("Usage: draft_reply.py <envelope_id> <body> [--account X] [--all] [--folder NAME]")
         sys.exit(1)
@@ -258,6 +347,8 @@ def main() -> None:
         input=msg.as_string(), capture_output=True, text=True, timeout=30,
     )
     if r.returncode == 0:
+        from stile_bozza import registra_bozza
+        registra_bozza(reply_to, subject, body, account)
         print(f"OK: draft saved to {DRAFTS.get(account, 'INBOX.Drafts')} ({account})")
         print(f"  To: {reply_to}")
         if reply_cc: print(f"  Cc: {reply_cc}")

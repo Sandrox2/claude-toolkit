@@ -239,6 +239,15 @@ def smart_threads(query, account):
     top = score[ranked[0]["thread"]] if ranked else 0
     return ranked[:40], f"corrispondenza parziale ({top}/{len(clauses)} termini) | " + " ; ".join(info)
 
+def _bozza_tolta(path):
+    """L'archivio locale tiene anche ciò che dal server è sparito (mbsync: Expunge None, segno T sul file).
+    Una bozza così è stata inviata o cancellata: non aspetta più nessuno (23/12: Microcredito data per pronta)."""
+    if not path or os.path.basename(os.path.dirname(os.path.dirname(path))) not in ("Drafts", "Bozze"):
+        return False
+    return "T" in os.path.basename(path).rpartition(":2,")[2]
+
+TOLTA = "BOZZA NON PIÙ SUL SERVER: inviata o cancellata"
+
 def _righe(threads, account):
     rows = []
     for t in threads:
@@ -249,7 +258,8 @@ def _righe(threads, account):
         if not hid:
             continue
         n = f"[{t.get('matched', '?')}/{t.get('total', '?')}]"
-        rows.append((folder or "?", hid, n, t.get("authors", "")[:40], t.get("subject", "")[:50], t.get("date_relative", "")))
+        rows.append((folder or "?", hid, n, t.get("authors", "")[:40], t.get("subject", "")[:50],
+                     t.get("date_relative", "") + (f"; {TOLTA}" if _bozza_tolta(files[0]) else "")))
     return rows
 
 def _persona(query):
@@ -413,6 +423,8 @@ def leggi_locale(account, folder, hid, headers=("From", "To", "Cc", "Subject")):
 def read(hid, account, folder):
     t = leggi_locale(account, folder, hid)
     if t is not None:
+        if _bozza_tolta(_file_locale(account, folder, hid)):
+            print(f"# {TOLTA}\n")
         print(t); return
     r = subprocess.run(
         ["himalaya", "-c", os.path.expanduser("~/.config/himalaya/config.toml"),
@@ -453,7 +465,20 @@ def open_top(query, account=None):
 # se l'ultimo scarico ha piu' di 5 minuti, si scarica il nuovo (mail_refresh.sh, incrementale).
 # Senza rete si cerca su quello che c'e' e lo si dice.
 _STATO_REFRESH = os.path.expanduser("~/.cache/findmail_ultimo_scarico_ok")  # toccato da ogni scarico riuscito di mail_refresh.sh (dal 18/12)
-SUL_SERVER = os.path.isdir(os.path.expanduser("~/.hermes/cron")) or os.path.expanduser("~").endswith("/ale")
+
+def _scarica_un_job():
+    """Su questa macchina c'è un job che scarica la posta ogni 10 minuti (Hermes, `mail-refresh`)? Conta l'ultima corsa, non che il job esista:
+    se è in pausa o Hermes è spento, la posta la scarica chi cerca. Vale su ogni macchina, senza nomi (22/12/2026)."""
+    import datetime, json
+    try:
+        with open(os.path.expanduser("~/.hermes/cron/jobs.json")) as f:
+            for j in json.load(f)["jobs"]:
+                if j.get("name") == "mail-refresh" and j.get("last_run_at"):
+                    t = datetime.datetime.fromisoformat(j["last_run_at"])
+                    return (datetime.datetime.now(t.tzinfo) - t).total_seconds() < 900
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return False
 
 def _aggiorna_se_vecchia(max_eta=300):
     import time
@@ -507,13 +532,13 @@ def main():
     forza = "--aggiorna" in args
     if forza:
         args.remove("--aggiorna")
-    # 18/12/2026, Ale: un solo scaricatore. Sul server lo fa il job mail-refresh ogni 10 minuti: qui si legge dal locale e si scarica
-    # solo se il job è fermo da più di 15 minuti, o con --aggiorna (Ale chiede in chat di una mail appena arrivata o appena mandata).
-    # Sul megamac non c'è un job: si scarica quando Ale cerca, se l'ultimo scarico ha più di 5 minuti.
+    # 18/12/2026, Ale: un solo scaricatore. Dove gira il job mail-refresh (ogni 10 minuti) si legge dal locale e si scarica solo con
+    # --aggiorna (Ale chiede in chat di una mail appena arrivata o appena mandata). Dove il job non gira si scarica quando si cerca,
+    # se l'ultimo scarico ha più di 5 minuti.
     if forza:
         _aggiorna_se_vecchia(max_eta=0)
     elif "--read" not in args and args:
-        _aggiorna_se_vecchia(max_eta=900 if SUL_SERVER else 300)
+        _aggiorna_se_vecchia(max_eta=900 if _scarica_un_job() else 300)
     if "--open" in args:
         i = args.index("--open"); del args[i:i+1]
         if not open_top(" ".join(args), account):

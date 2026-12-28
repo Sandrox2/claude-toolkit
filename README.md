@@ -13,7 +13,7 @@ Skills and messages are in **Italian**. The examples below come with an English 
 
 ## What is inside
 
-**11 skills, 15 tools, about 5,600 lines of code.**
+**20 skills. Updated 28 December 2026.**
 
 | Component | What it does | Technology |
 |---|---|---|
@@ -26,7 +26,14 @@ Skills and messages are in **Italian**. The examples below come with an English 
 | 🔎 [Research](skills/ricerca-treg/) | Picks the right paid data source for a question and checks the price first | treg |
 | ✈️ [Flights](skills/voli/) | Searches flights like Skyscanner, with nearby airports and flexible dates | Kiwi.com MCP |
 | ✍️ [Writing](skills/no-ai-slop/) and [prompts](skills/faber-prompt/) | Makes a draft sound human; turns a messy request into a prompt for a top model | Claude |
-| 🔊 [Read aloud](skills/parliamo/) | Speaks every answer | ElevenLabs |
+| 🧭 [Search](skills/cerca/) | Looks everywhere (files, mail, calls, calendar, issues) before saying something is missing | local index, MCP |
+| 🗂️ [Memory](skills/ricorda/) and [vault](skills/vault/) | Writes each fact once, in its place, and keeps the knowledge folder tidy | Markdown |
+| 📥 [Sync](skills/giro/) and [inbox](skills/inbound/) | Refreshes the status page and lists what needs a move | cron, Linear |
+| 🤝 [Delegation](skills/agenti/) | Hands long jobs to background agents without stopping the chat | Hermes |
+| 📈 [Work check](skills/check-lavoro/) | Crosses weeks of calendar, mail and sessions to find what is slipping | Python |
+| 🖼️ [Whiteboard](skills/lavagna/) | Draws an explanation as a page in the browser | HTML |
+| 💬 [Comment radar](skills/radar-commenti/) | Finds fresh posts worth answering and drafts comments, never publishes | treg |
+| 🔧 [Improvement session](skills/sessione-miglioramento/) | Turns repeated feedback into rules | Claude |
 
 **MCP servers give Claude tools. Skills teach Claude when to use them.** A skill here is a folder with a `SKILL.md` and, when it needs one, the script it calls lives in [`tools/`](tools/).
 
@@ -125,7 +132,7 @@ claude-toolkit/
 
 ## How this repository is kept
 
-It is not a copy. Git looks at the real files of the working system: the history lives outside it, in `~/.ale/git/claude-toolkit.git`, and only what is listed there enters. `toolkit status` shows what changed. `toolkit salva "message"` commits and pushes, and stops if a change contains anything that looks like a key.
+It is a hand-picked snapshot of the working system, copied on the date above and checked for keys before the push. It does not update by itself. Some newer skills depend on services of the original setup (agents, status page, board) that are not included.
 
 **Status** — Private. In daily use on one Mac. The skills still carry the names, addresses and brand of one company and the writing style of one person: each needs a cleanup before it can be public. No license has been selected.
 

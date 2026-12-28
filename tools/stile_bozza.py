@@ -109,6 +109,23 @@ def applica(body, forza=False):
         print("STILE: errori saltati con --stile-ok: " + "; ".join(errori), file=sys.stderr)
 
 
+def registra_bozza(a, oggetto, corpo, account):
+    """Il testo di ogni bozza salvata, per confrontarlo con la mail inviata davvero (tools/impara.py, dal 22/12/2026).
+    Resta su questo Mac, fuori dal vault. Un errore qui non deve mai toccare la bozza."""
+    try:
+        import json
+        import os
+        import time
+        f = os.path.expanduser("~/.ale/data/bozze.jsonl")
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, "a", encoding="utf-8") as h:
+            h.write(json.dumps({"quando": time.time(), "a": a, "oggetto": oggetto, "corpo": corpo,
+                                "account": account}, ensure_ascii=False) + "\n")
+        os.chmod(f, 0o600)
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
     e, a = controlla(sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read())
     for x in e:

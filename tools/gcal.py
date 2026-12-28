@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""gcal.py — legge il calendario "Sandro 2.0" da Google Calendar API (sola lettura). Created: 2026-10-10.
+"""gcal.py: legge e scrive il calendario "Sandro 2.0" con Google Calendar API | Created: 2026-10-10 | Owner: Alessandro Napoli
 
-Perche': su Filip (server, ssh e cron) icalBuddy non vede i calendari, macOS da' il permesso Calendario solo a
-un'app aperta sullo schermo. Google Calendar API funziona uguale su Filip e sul megamac. Scelta di Ale del 10/10.
+Perche' l'API: funziona uguale da una sessione, da un job e da ssh, senza permessi di macOS (Ale, 10/10).
 
 Solo libreria standard (urllib), cosi' gira con /usr/bin/python3 su entrambi i Mac.
-- Client OAuth: ~/.config/gcal/client.json. Dal 02/11/2026 client "filip-gcal" (Desktop) del progetto Google Cloud
-  `lemons-calendar-filip` (org lemonsintheroom.com, consenso INTERNO, owner info@), creato apposta per il calendario.
-  Prima: client "Ale cal" del progetto LEMO (lemo-9ffda, fuori org, External in Testing = refresh token che muore
-  dopo 7 giorni: era la vera causa delle "revoche" del 13/10 e del 02/11). Copia del vecchio: client.json.lemo-bak-20261102.
-  Quello di Drive e' un client pubblico di terzi: Google rifiuta lo scope calendario.
+- Client OAuth: ~/.config/gcal/client.json, client "filip-gcal" (Desktop) del progetto Google Cloud `lemons-calendar-filip`
+  (org lemonsintheroom.com, consenso INTERNO, owner info@). Quello di Drive e' un client pubblico di terzi: Google rifiuta lo scope calendario.
 - Token: ~/.config/gcal/token.json (chmod 600). Scope calendar.events + calendar.readonly. Con il consenso interno
   il token non ha scadenza (niente refresh_token_expires_in): muore solo se revocato o inutilizzato 6 mesi.
-  Il token sta solo su Filip.
+  Uno per macchina: se scade si rifa' con `auth --link` sulla macchina dove e' scaduto.
 
 Uso:
   python3 gcal.py auth                         login una volta (apre il browser, porta 3000)
@@ -28,7 +24,8 @@ Uso:
       e il link si apre in Safari sul megamac: il ritorno su localhost:3000 passa dal tunnel e il token si salva su Filip
   python3 gcal.py eventi 2026-10-01 2026-10-10 [--da-adesso] [--id]   stampa gli eventi (--id: anche l'id per sposta/cancella)
   python3 gcal.py crea "Titolo" 2026-10-16T15:00 2026-10-16T16:00 [--luogo "..."] [--nota "..."]   (AAAA-MM-GG = tutto il giorno)
-      [--meet] [--invita email]...   --meet: link Meet + Ale invitato; con invitati Google manda l'invito via mail
+      [--meet] [--invita email]... [--ok]   --meet: link Meet + Ale invitato; con invitati Google manda l'invito via mail, quindi serve --ok:
+      si mette solo dopo il suo sì su titolo, giorno, ora e invitati
   python3 gcal.py sposta <id> 2026-10-16T17:00 2026-10-16T18:00
   python3 gcal.py cancella <id>                solo dopo l'ok esplicito di Ale
 Da codice:
@@ -321,6 +318,9 @@ if __name__ == "__main__":
         condividi(a[1], a[2])
     elif a[:1] == ["crea"] and len(a) >= 4:
         invitati = [a[i + 1] for i, x in enumerate(a[:-1]) if x == "--invita"]
+        if invitati and "--ok" not in a:      # 22/12/2026: la regola del 05/12 («sempre conferma») stava solo scritta; ora la fa rispettare il comando
+            sys.exit(f"NON creato: con --invita parte una mail a {', '.join(invitati)}. Prima si mostrano titolo, giorno, ora e invitati a chi ha "
+                     f"chiesto la call («{a[1]}», {a[2]} - {a[3][-5:]}); dopo il suo sì si rilancia lo stesso comando con --ok in fondo.")
         e = crea(a[1], a[2], a[3], luogo=opzione("--luogo"), descrizione=opzione("--nota"), invitati=invitati, meet="--meet" in a)
         print("creato:", e.get("summary"), e.get("start"), f"[{e.get('id')}]", e.get("htmlLink", ""))
         if e.get("hangoutLink"):
